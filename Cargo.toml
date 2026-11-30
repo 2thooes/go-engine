@@ -1,0 +1,6 @@
+[workspace]
+resolver = "2"
+members = ["core", "trainer", "engine"]
+
+[workspace.package]
+edition = "2021"
