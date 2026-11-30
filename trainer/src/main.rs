@@ -7,15 +7,19 @@ use burn_store::{BurnpackStore, ModuleSnapshot};
 use std::io::{self, BufRead};
 mod cmd;
 
+fn match_cmd(arguments: (String,String)){
+    match arguments.0.as_str(){
+        "boardsize" => println!("boardsize asked"),
+        _ => println!("err"),
+    }
+}
+
 fn main()-> Result<(), Box<dyn std::error::Error>> {
     loop {
         let command = cmd::command_line_input();
         match command{
             Some(arguments) => {
-                match arguments.0.as_str(){
-                    "boardsize" => println!("boardsize asked"),
-                    _ => println!("err"),
-                }
+                match_cmd(arguments);
             }
             None =>{
                 println!("no arguments were recieved");
