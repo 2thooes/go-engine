@@ -10,6 +10,7 @@ use burn::{
     tensor::{ElementConversion, Distribution},
 };
 
+//Structure of neural network
 #[derive(Module,Debug)]
 pub struct Net<B: Backend>{
     conv1: Conv2d<B>,
@@ -20,6 +21,7 @@ pub struct Net<B: Backend>{
     act: Relu,
 }
 
+//Additional information about neural network
 #[derive(Config, Debug)]
 pub struct NetConfig {
     #[config(default = 32)]
@@ -30,6 +32,7 @@ pub struct NetConfig {
     pub in_channels: usize,
 }
 
+//Initialization of neural network
 impl NetConfig {
     pub fn init<B: Backend>(&self, device: &B::Device) -> Net<B> {
         let c = self.channels;
@@ -51,6 +54,7 @@ impl NetConfig {
     }
 }
 
+//calculatinп function
 impl<B: Backend> Net<B> {
     /// x: [batch, in_channels, size, size] -> logits: [batch, size*size + 1]
     pub fn forward(&self, x: Tensor<B, 4>) -> Tensor<B, 2> {
