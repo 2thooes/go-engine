@@ -5,4 +5,3 @@ edition.workspace = true
 
 [dependencies]
 go_core = { path = "../core" }
-burn = { version = "0.16", features = ["ndarray"] }

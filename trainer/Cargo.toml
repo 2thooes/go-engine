@@ -5,4 +5,5 @@ edition.workspace = true
 
 [dependencies]
 go_core = { path = "../core" }
-burn = { version = "0.16", features = ["autodiff", "ndarray"] }
+burn = { workspace = true, features = ["flex"] }
+burn-store = { workspace = true, features = ["std"] }

@@ -1,27 +1,26 @@
 use burn::{
-    backend::{Autodiff, NdArray},
     nn::{
         conv::{Conv2d, Conv2dConfig},
-        loss::CrossEntropyLossConfig,
         Linear, LinearConfig, PaddingConfig2d, Relu,
     },
-    optim::{AdamConfig, GradientsParams, Optimizer},
     prelude::*,
-    tensor::{ElementConversion, Distribution},
+    tensor::Device,
 };
 
-//Structure of neural network
-#[derive(Module,Debug)]
-pub struct Net<B: Backend>{
-    conv1: Conv2d<B>,
-    conv2: Conv2d<B>,
-    conv3: Conv2d<B>,
-    conv4: Conv2d<B>,
-    fc: Linear<B>,
+#[derive(Module, Debug)]
+pub struct Net {
+    conv1: Conv2d,
+    conv2: Conv2d,
+    conv3: Conv2d,
+    conv4: Conv2d,
+    fc: Linear,
     act: Relu,
+    #[module(skip)]
+    channels: usize,
+    #[module(skip)]
+    size: usize,
 }
 
-//Additional information about neural network
 #[derive(Config, Debug)]
 pub struct NetConfig {
     #[config(default = 32)]
@@ -32,9 +31,8 @@ pub struct NetConfig {
     pub in_channels: usize,
 }
 
-//Initialization of neural network
 impl NetConfig {
-    pub fn init<B: Backend>(&self, device: &B::Device) -> Net<B> {
+    pub fn init(&self, device: &Device) -> Net {
         let c = self.channels;
         let n = self.size;
         let conv = |inp: usize, out: usize| {
@@ -50,20 +48,21 @@ impl NetConfig {
             conv4: conv(c, c),
             fc: LinearConfig::new(c * n * n, n * n + 1).init(device),
             act: Relu::new(),
+            channels: c,
+            size: n,
         }
     }
 }
 
-//calculatinп function
-impl<B: Backend> Net<B> {
+impl Net {
     /// x: [batch, in_channels, size, size] -> logits: [batch, size*size + 1]
-    pub fn forward(&self, x: Tensor<B, 4>) -> Tensor<B, 2> {
+    pub fn forward(&self, x: Tensor<4>) -> Tensor<2> {
+        let [batch, _, _, _] = x.dims();
         let x = self.act.forward(self.conv1.forward(x));
         let x = self.act.forward(self.conv2.forward(x));
         let x = self.act.forward(self.conv3.forward(x));
         let x = self.act.forward(self.conv4.forward(x));
-        let x = x.flatten(1, 3);
+        let x = x.reshape([batch, self.channels * self.size * self.size]);
         self.fc.forward(x)
     }
 }
-
