@@ -2,14 +2,32 @@ use burn::{
     prelude::*,
     tensor::{Device, Distribution},
 };
-use go_core::NetConfig;
+use go_core::{NetConfig,Net};
 use burn_store::{BurnpackStore, ModuleSnapshot};
-use std::io::{self, BufRead};
+
 mod cmd;
+mod functions;
 
 fn match_cmd(arguments: (String,String)){
+
+    let neural_network:Net;
+
     match arguments.0.as_str(){
-        "boardsize" => println!("boardsize asked"),
+        "boardsize" => {
+            let size: usize = arguments.1.trim().parse().expect("expected a valid usize");
+            if size == 9 || size == 13 || size == 19{
+                neural_network = functions::new_board(size);
+            } 
+            else{
+                println!("\"boardsize\" cannot be called with argument {}",arguments.1);
+            }
+        }
+        "datatrain" => {
+            functions::data_train();
+        },
+        "selftrain" => {
+            functions::self_train();
+        },
         _ => println!("err"),
     }
 }
@@ -27,20 +45,12 @@ fn main()-> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
-    const size: usize = 9;
-
-    let device = Device::default();
-    let net = NetConfig::new()
-        .with_size(9)
-        .with_in_channels(1)
-        .with_channels(32)
-        .init(&device);
-
-    let x: Tensor<4> = Tensor::random([1, 1, 9, 9], Distribution::Default, &device);
+   
+    /*let x: Tensor<4> = Tensor::random([1, 1, 9, 9], Distribution::Default, &device);
     let logits: Tensor<2> = net.forward(x);
     println!("logits shape: {:?}", logits.dims());
 
     let mut store = BurnpackStore::from_file(format!("weights/net_{}x{}.bpk",size,size));
     let res = net.clone().save_into(&mut store)?;
-    Ok(())
+    */Ok(())
 }
