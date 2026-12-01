@@ -1,9 +1,9 @@
 use burn::{
     tensor::{Device},
 };
-use go_core::{NetConfig,Net};
+use go_core::{Net};
 
-pub struct EngineStructures{
+pub struct EngineStructs{
     pub device: Device,
     pub net: Net,
     pub komi: f32,

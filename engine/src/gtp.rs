@@ -1,6 +1,7 @@
 use std::io;
-
-pub fn gtp_loop(){
+use crate::structs::EngineStructs;
+use crate::showboard;
+pub fn gtp_loop(obj:&mut EngineStructs){
     loop{
         let mut command = String::new();
         io::stdin()
@@ -9,7 +10,8 @@ pub fn gtp_loop(){
         let mut data:Vec<&str> = command.trim().split(' ').collect();
         data.retain(|s| *s != " ");
         data.retain(|s| !s.is_empty());
-        match data[0]{
+        if data.len() >0{
+            match data[0]{
             "protocol_version" => {
                 if data.len() == 1{
                     println!("2");
@@ -30,7 +32,7 @@ pub fn gtp_loop(){
             }
             "list_commands" => {
                 if data.len() == 1{
-                    println!("protocol_version\nname\nversion\nknown_command\nlist_command\nquit\nboardsize\nclear_board\nkomi\nplay\ngenmove");
+                    println!("protocol_version\nname\nversion\nknown_command\nlist_command\nquit\nboardsize\nclear_board\nkomi\nplay\ngenmove\nshowboard");
                 }
             }
             "quit" => {
@@ -51,9 +53,15 @@ pub fn gtp_loop(){
             "genmove" => {
                 
             }
+            "showboard" => {
+                if data.len() == 1{
+                    showboard::show_board(obj);
+                }
+            }
             _ => {
                 println!("Command not found");
             }
         }
     }
+        }
 }

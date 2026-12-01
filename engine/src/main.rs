@@ -3,16 +3,17 @@ use burn::{
 };
 use go_core::{NetConfig,Net};
 
-use crate::structs::EngineStructures;
+use crate::structs::EngineStructs;
 
 mod gtp;
 mod structs;
+mod showboard;
 
 fn main() {
 
     let device = Device::default();
 
-    let obj = EngineStructures {
+    let mut obj = EngineStructs {
         net: NetConfig::new()
             .with_size(19)
             .with_in_channels(1)
@@ -26,6 +27,6 @@ fn main() {
         board19: [[0; 19]; 19],
     };
 
-    gtp::gtp_loop();
+    gtp::gtp_loop(&mut obj);
     
 }
