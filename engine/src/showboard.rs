@@ -4,7 +4,6 @@ use std::io::Write;
 
 pub fn show_board(obj:&EngineStructs){
     if obj.current_size == 19{
-
         show_board19(&obj.board19);
     }
     else if obj.current_size == 13{

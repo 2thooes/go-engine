@@ -57,7 +57,17 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                 
             }
             "komi" => {
-                
+                if data.len() == 2{
+                    match data[1].parse::<f32>() {
+                        Ok(number) => {
+                            obj.komi = number;
+                            println!("{}",obj.komi);
+                        }
+                        Err(_) => {
+                            println!("Err: argument must be a number");
+                        }
+                    }
+                }
             }
             "play" => {
                 
