@@ -10,7 +10,7 @@ use std::path::PathBuf;
 pub fn new_board(size: usize) -> Net{
     let device = Device::default();
     let net = NetConfig::new()
-        .with_size(9)
+        .with_size(size)
         .with_in_channels(1)
         .with_channels(32)
         .init(&device);
@@ -18,7 +18,6 @@ pub fn new_board(size: usize) -> Net{
 }
 
 pub fn data_train(mut size:&mut usize,mut neural_network:&mut Net){
-    println!("{}",size);
     let device = Device::default();
     let file_path = PathBuf::from(format!("weights/net_{}x{}.bpk", size, size));
     println!("{}",file_path.display());
