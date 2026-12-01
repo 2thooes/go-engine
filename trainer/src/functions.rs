@@ -5,6 +5,7 @@ use burn::{
 use go_core::{NetConfig,Net};
 use std::path::Path;
 use burn_store::{BurnpackStore, ModuleSnapshot};
+use std::path::PathBuf;
 
 pub fn new_board(size: usize) -> Net{
     let device = Device::default();
@@ -17,15 +18,18 @@ pub fn new_board(size: usize) -> Net{
 }
 
 pub fn data_train(size:usize,mut neural_network:&mut Net){
-    println!("datatrainwascalled");
-    let file_path = Path::new("weights/net_9x9.sgf");
-
+    let device = Device::default();
+    let file_path = PathBuf::from(format!("weights/net_{}x{}.bpk", size, size));
+    println!("{}",file_path.display());
     if file_path.is_file() {
         println!("Это существующий файл");
-    } else {
-        println!("Файл не существует");
         let mut store = BurnpackStore::from_file(format!("weights/net_{}x{}.bpk",size,size));
+        *neural_network = NetConfig::new().init(&device);
+        neural_network.load_from(&mut store).expect("не удалось загрузить из BurnpackStore");
+    } else {
+        let mut store = BurnpackStore::from_file(format!("weights/net_{}x{}.bpk",size,size));//if file does not exists, we create new one
         neural_network.clone().save_into(&mut store);
+        println!("{}",neural_network);
     }
 }
 

@@ -1,16 +1,27 @@
 use std::io::{self, BufRead};
 
-fn parse_cmd_arg(line: &str) -> Option<(&str, &str)> {
+fn parse_cmd_arg<'a>(line: &'a str) -> Option<(&'a str, &'a str)> {
     let line = line.strip_suffix('\n').unwrap_or(line);
     let line = line.strip_suffix('\r').unwrap_or(line);
 
-    let (cmd, arg) = line.split_once(' ')?;
     let valid_token = |s: &str| !s.is_empty() && !s.chars().any(char::is_whitespace);
 
-    if valid_token(cmd) && valid_token(arg) {
-        Some((cmd, arg))
-    } else {
-        None
+    match line.split_once(' ') {
+        Some((cmd, arg)) => {
+            if valid_token(cmd) && valid_token(arg) {
+                Some((cmd, arg))
+            } else {
+                None
+            }
+        }
+        // Пробела нет: вся строка считается командой, аргумент берётся по умолчанию
+        None => {
+            if valid_token(line) {
+                Some((line, "0"))
+            } else {
+                None
+            }
+        }
     }
 }
 
