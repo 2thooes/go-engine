@@ -1,9 +1,9 @@
 use burn::{
-    prelude::*,
-    tensor::{Device, Distribution},
+    //prelude::*,
+    tensor::{Device, /*Distribution*/},
 };
 use go_core::{NetConfig,Net};
-use std::path::Path;
+//use std::path::Path;
 use burn_store::{BurnpackStore, ModuleSnapshot};
 use std::path::PathBuf;
 use sgf_parse::go::{parse, Move, Prop};
@@ -19,7 +19,7 @@ pub fn new_board(size: usize) -> Net{
     net
 }
 
-pub fn data_train(mut size:&mut usize,mut neural_network:&mut Net){
+pub fn data_train(size:&mut usize,neural_network:&mut Net){
     let device = Device::default();
     let file_path = PathBuf::from(format!("weights/net_{}x{}.bpk", size, size));
     println!("{}",file_path.display());
