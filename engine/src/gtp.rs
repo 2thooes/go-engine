@@ -4,12 +4,11 @@ pub fn gtp_loop(){
     loop{
         let mut command = String::new();
         io::stdin()
-        .read_line(&mut command)
-        .expect("Failed to read line");
+            .read_line(&mut command)
+            .expect("Failed to read line");
         let mut data:Vec<&str> = command.trim().split(' ').collect();
         data.retain(|s| *s != " ");
         data.retain(|s| !s.is_empty());
-        //println!("/{:?}/",data);
         match data[0]{
             "protocol_version" => {
                 if data.len() == 1{
