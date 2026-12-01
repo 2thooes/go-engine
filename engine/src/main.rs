@@ -22,19 +22,27 @@ fn main() {
         //println!("/{:?}/",data);
         match data[0]{
             "protocol_version" => {
-                println!("2");
+                if data.len() == 1{
+                    println!("2");
+                }
             }
             "name" => {
-                println!("testName");
+                if data.len() == 1{
+                    println!("testName");
+                }
             }
             "version" => {
-                println!("0.0.0");
+                if data.len() == 1{
+                    println!("0.0.0");
+                }
             }
             "known_command" => {
                 
             }
             "list_commands" => {
-                
+                if data.len() == 1{
+                    println!("protocol_version\nname\nversion\nknown_command\nlist_command\nquit\nboardsize\nclear_board\nkomi\nplay\ngenmove");
+                }
             }
             "quit" => {
                 
