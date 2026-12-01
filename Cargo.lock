@@ -2338,6 +2338,8 @@ dependencies = [
 name = "engine"
 version = "0.1.0"
 dependencies = [
+ "burn",
+ "burn-store",
  "go_core",
 ]
 

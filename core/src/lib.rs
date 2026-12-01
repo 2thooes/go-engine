@@ -7,6 +7,8 @@ use burn::{
     tensor::Device,
 };
 
+
+
 #[derive(Module, Debug)]
 pub struct Net {
     conv1: Conv2d,

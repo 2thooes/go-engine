@@ -32,7 +32,7 @@ pub fn data_train(mut size:&mut usize,mut neural_network:&mut Net){
         neural_network.clone().save_into(&mut store);
     }
     println!("{}",neural_network);
-    let result = sgf_train(size,neural_network);
+    let result = game_data_from_sgf(size,neural_network);
     match result{
         Ok(()) => println!("ok"),
         _ => println!("Error"),
@@ -43,22 +43,23 @@ pub fn self_train(){
     println!("selftrainwascalled");
 }
 
-fn sgf_train(size: &usize,mut neural_network: &mut Net) -> Result<(), Box<dyn Error>> {
+fn game_data_from_sgf(size: &usize,mut neural_network: &mut Net) -> Result<(), Box<dyn Error>> {
     let text = fs::read_to_string(format!("training_data/{}x{}/1.sgf",size,size))?;
     let collection = parse(&text)?;
-
+    let mut moves:Vec<(&str,u8,u8)> = vec![];
     for game_tree in &collection {
         for node in game_tree.main_variation() {
             for prop in node.properties() {
                 match prop {
-                    Prop::B(Move::Move(p)) => println!("B: ({}, {})", p.x, p.y),
-                    Prop::W(Move::Move(p)) => println!("W: ({}, {})", p.x, p.y),
-                    Prop::B(Move::Pass) => println!("B: pass"),
-                    Prop::W(Move::Pass) => println!("W: pass"),
+                    Prop::B(Move::Move(p)) => moves.push(("B",p.x,p.y)),
+                    Prop::W(Move::Move(p)) => moves.push(("W",p.x,p.y)),
+                    Prop::B(Move::Pass) => moves.push(("B",99,99)),
+                    Prop::W(Move::Pass) => moves.push(("W",99,99)),
                     _ => {}
                 }
             }
         }
     }
+    print!("{:?}",moves);
     Ok(())
 }
