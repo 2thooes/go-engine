@@ -16,7 +16,23 @@ pub fn show_board(obj:&EngineStructs){
 }
 
 fn show_board9(array: &[[u8;9];9]){
-    
+    println!("  -------------------------  ");
+    for i in 0..9{
+        print!("|");
+        for j in 0..9{
+            let mut symbol:char = '*';
+            if array[i][j] == 1{
+                symbol = 'O';
+            }
+            if array[i][j] == 2{
+                symbol = 'x';
+            }
+            print!(" {} ",symbol);
+        }
+        println!("|");
+    }
+    println!("  -------------------------  ");
+    io::stdout().flush().unwrap();
 }
 
 fn show_board13(array: &[[u8;13];13]){
