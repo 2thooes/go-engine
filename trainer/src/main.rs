@@ -6,14 +6,14 @@ use go_core::{NetConfig,Net};
 mod cmd;
 mod functions;
 
-fn match_cmd(arguments: (String,String), mut neural_network:&mut Net, mut board_size:usize){
+fn match_cmd(arguments: (String,String), mut neural_network:&mut Net, mut board_size:&mut usize){
 
     match arguments.0.as_str(){
         "boardsize" => {
             let size: usize = arguments.1.trim().parse().expect("expected a valid usize");
             if size == 9 || size == 13 || size == 19{
                 *neural_network = functions::new_board(size);
-                board_size = size;
+                *board_size = size;
             } 
             else{
                 println!("\"boardsize\" cannot be called with argument {}",arguments.1);
@@ -44,7 +44,7 @@ fn main()-> Result<(), Box<dyn std::error::Error>> {
         let command = cmd::command_line_input();
         match command{
             Some(arguments) => {
-                match_cmd(arguments,&mut neural_network,board_size);
+                match_cmd(arguments,&mut neural_network,&mut board_size);
             }
             None =>{
                 println!("no arguments were recieved");
