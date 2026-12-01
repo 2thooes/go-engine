@@ -39,7 +39,19 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                 break;
             }
             "boardsize" => {
-                
+                if data.len() == 2{
+                    match data[1].parse::<u8>() {
+                        Ok(number) => {
+                            if number == 19 || number == 13 || number == 9 {
+                                obj.current_size = number;
+                                println!("{}",obj.current_size);
+                            }
+                        }
+                        Err(_) => {
+                            println!("Err: argument must be a number");
+                        }
+                    }
+                }
             }
             "clear_board" => {
                 
