@@ -7,3 +7,4 @@ edition.workspace = true
 go_core = { path = "../core" }
 burn = { workspace = true, features = ["flex"] }
 burn-store = { workspace = true, features = ["std"] }
+sgf-parse = "4"

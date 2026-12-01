@@ -59,5 +59,6 @@ fn main()-> Result<(), Box<dyn std::error::Error>> {
 
     let mut store = BurnpackStore::from_file(format!("weights/net_{}x{}.bpk",size,size));
     let res = net.clone().save_into(&mut store)?;
-    */Ok(())
+    */
+    Ok(())
 }

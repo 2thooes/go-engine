@@ -14,7 +14,6 @@ fn parse_cmd_arg<'a>(line: &'a str) -> Option<(&'a str, &'a str)> {
                 None
             }
         }
-        // Пробела нет: вся строка считается командой, аргумент берётся по умолчанию
         None => {
             if valid_token(line) {
                 Some((line, "0"))
