@@ -1,6 +1,8 @@
 use std::io;
 use crate::structs::EngineStructs;
 use crate::showboard;
+use crate::play::play;
+
 pub fn gtp_loop(obj:&mut EngineStructs){
     loop{
         let mut command = String::new();
@@ -70,7 +72,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                 }
             }
             "play" => {
-                
+                play(data);
             }
             "genmove" => {
                 

@@ -6,6 +6,7 @@ use go_core::{NetConfig,Net};
 mod cmd;
 mod functions;
 
+
 fn match_cmd(arguments: (String,String), neural_network:&mut Net, board_size:&mut usize){
 
     match arguments.0.as_str(){

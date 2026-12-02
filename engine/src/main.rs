@@ -8,6 +8,7 @@ use crate::structs::EngineStructs;
 mod gtp;
 mod structs;
 mod showboard;
+mod play;
 
 fn main() {
 

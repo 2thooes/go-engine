@@ -15,9 +15,9 @@ pub fn show_board(obj:&EngineStructs){
 }
 
 fn show_board9(array: &[[u8;9];9]){
-    println!("  -------------------------  ");
+    println!("  A  B  C  D  E  F  G  H  J");
     for i in 0..9{
-        print!("|");
+        print!("{}",9-i);
         for j in 0..9{
             let mut symbol:char = '*';
             if array[i][j] == 1{
@@ -28,16 +28,17 @@ fn show_board9(array: &[[u8;9];9]){
             }
             print!(" {} ",symbol);
         }
-        println!("|");
+        println!("{}",9-i);
     }
-    println!("  -------------------------  ");
+    println!("  A  B  C  D  E  F  G  H  J");
     io::stdout().flush().unwrap();
 }
 
 fn show_board13(array: &[[u8;13];13]){
-    println!("  -------------------------------------");
+    println!("  A  B  C  D  E  F  G  H  J  K  L  M  N");
     for i in 0..13{
-        print!("|");
+        print!("{}",13-i);
+        if i>3 {print!(" ")};
         for j in 0..13{
             let mut symbol:char = '*';
             if array[i][j] == 1{
@@ -48,16 +49,17 @@ fn show_board13(array: &[[u8;13];13]){
             }
             print!(" {} ",symbol);
         }
-        println!("|");
+        println!("{}",13-i);
     }
-    println!("  -------------------------------------");
+    println!("  A  B  C  D  E  F  G  H  J  K  L  M  N");
     io::stdout().flush().unwrap();
 }
 
 fn show_board19(array: &[[u8;19];19]){
-    println!("  -------------------------------------------------------");
+    println!("   A  B  C  D  E  F  G  H  J  K  L  M  N  O  P  Q  R  S  T");
     for i in 0..19{
-        print!("|");
+        print!("{}",19-i);
+        if i>9 {print!(" ")};
         for j in 0..19{
             let mut symbol:char = '*';
             if array[i][j] == 1{
@@ -68,8 +70,8 @@ fn show_board19(array: &[[u8;19];19]){
             }
             print!(" {} ",symbol);
         }
-        println!("|");
+        println!("{}",19-i);
     }
-    println!("  -------------------------------------------------------");
+    println!("   A  B  C  D  E  F  G  H  J  K  L  M  N  O  P  Q  R  S  T");
     io::stdout().flush().unwrap();
 }
