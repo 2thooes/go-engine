@@ -17,35 +17,34 @@ pub fn gtp_loop(obj:&mut EngineStructs){
             match data[0]{
             "protocol_version" => {
                 if data.len() == 1{
-                    println!("2");
+                    println!("= 2");
                 }
             }
             "name" => {
                 if data.len() == 1{
-                    println!("testName");
+                    println!("= testName");
                 }
             }
             "version" => {
                 if data.len() == 1{
-                    println!("0.0.0");
+                    println!("= 0.0.0");
                 }
             }
             "known_command" => {
                 if data.len() == 2{
                     if all_supported_commands.contains(&data[1]){
-                        println!("1");
+                        println!("= true");
                     }
                     else{
-                        println!("0");
+                        println!("= false");
                     }
                 }
             }
             "list_commands" => {
-                if data.len() == 1{
+                    print!("= ");
                     for command in all_supported_commands{
                         println!("{}",command);
                     }
-                }
             }
             "quit" => {
                 break;
@@ -69,16 +68,19 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                 
             }
             "komi" => {
-                if data.len() == 2{
+                if data.len() >= 2{
                     match data[1].parse::<f32>() {
                         Ok(number) => {
                             obj.komi = number;
-                            println!("{}",obj.komi);
+                            println!("=");
                         }
                         Err(_) => {
-                            println!("Err: argument must be a number");
+                            println!("? komi not a float");
                         }
                     }
+                }
+                else {
+                    println!("? komi not a float");
                 }
             }
             "play" => {
