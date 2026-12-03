@@ -23,9 +23,9 @@ fn main() {
         device,
         komi: 6.5,
         current_size: 19,
-        board9: [[0; 9]; 9],
-        board13: [[0; 13]; 13],
-        board19: [[0; 19]; 19],
+        board9_moves: vec![],
+        board13_moves: vec![],
+        board19_moves: vec![],
     };
 
     gtp::gtp_loop(&mut obj);

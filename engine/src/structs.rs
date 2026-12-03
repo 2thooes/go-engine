@@ -8,7 +8,7 @@ pub struct EngineStructs{
     pub net: Net,
     pub komi: f32,
     pub current_size: u8,
-    pub board9_states: Vec<[[u8;9];9]>,
-    pub board13_states: Vec<[[u8;13];13]>,
-    pub board19_states: Vec<[[u8;19];19]>,
+    pub board9_moves: Vec<[[u8;9];9]>,
+    pub board13_moves: Vec<[[u8;13];13]>,
+    pub board19_moves: Vec<[[u8;19];19]>,
 }

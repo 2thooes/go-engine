@@ -4,13 +4,16 @@ use std::io::Write;
 
 pub fn show_board(obj:&EngineStructs){
     if obj.current_size == 19{
-        show_board19(&obj.board19);
+        let last_index = &obj.board19_moves.len() - 1;
+        show_board19(&obj.board19_moves[last_index]);
     }
     else if obj.current_size == 13{
-        show_board13(&obj.board13);
+        let last_index = &obj.board13_moves.len() - 1;
+        show_board13(&obj.board13_moves[last_index]);
     }
     else {
-        show_board9(&obj.board9);
+        let last_index = &obj.board9_moves.len() - 1;
+        show_board9(&obj.board9_moves[last_index]);
     }
 }
 
