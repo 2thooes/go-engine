@@ -5,6 +5,7 @@ use crate::play::play;
 
 pub fn gtp_loop(obj:&mut EngineStructs){
     loop{
+        let all_supported_commands = ["protocol_version","name","version","known_command","list_command","quit","boardsize","clear_board","komi","play","genmove","showboard"];
         let mut command = String::new();
         io::stdin()
             .read_line(&mut command)
@@ -30,11 +31,20 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                 }
             }
             "known_command" => {
-                
+                if data.len() == 2{
+                    if all_supported_commands.contains(&data[1]){
+                        println!("1");
+                    }
+                    else{
+                        println!("0");
+                    }
+                }
             }
             "list_commands" => {
                 if data.len() == 1{
-                    println!("protocol_version\nname\nversion\nknown_command\nlist_command\nquit\nboardsize\nclear_board\nkomi\nplay\ngenmove\nshowboard");
+                    for command in all_supported_commands{
+                        println!("{}",command);
+                    }
                 }
             }
             "quit" => {
