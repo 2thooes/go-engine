@@ -3,6 +3,14 @@ use crate::structs::EngineStructs;
 use crate::showboard;
 use crate::play::play;
 
+fn clear(obj: &mut EngineStructs){
+    obj.board9_moves  = vec![[[0;9];9]];
+    obj.board13_moves = vec![[[0;13];13]];
+    obj.board19_moves = vec![[[0;19];19]];
+    obj.white_capture = 0;
+    obj.black_capture = 0;
+}
+
 pub fn gtp_loop(obj:&mut EngineStructs){
     loop{
         let all_supported_commands = ["protocol_version","name","version","known_command","list_command","quit","boardsize","clear_board","komi","play","genmove","showboard"];
@@ -56,6 +64,10 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                             if number == 19 || number == 13 || number == 9 {
                                 obj.current_size = number;
                                 println!("{}",obj.current_size);
+                                clear(obj);
+                            }
+                            else {
+                                println!("? unacceptable size");
                             }
                         }
                         Err(_) => {
@@ -65,7 +77,8 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                 }
             }
             "clear_board" => {
-                
+                clear(obj);
+                println!("= ");
             }
             "komi" => {
                 if data.len() >= 2{
