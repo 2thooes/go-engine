@@ -1,6 +1,6 @@
 use std::io;
-use crate::structs::EngineStructs;
 use crate::showboard;
+use go_core::{EngineStructs,get_net_input};
 use crate::play::play;
 
 fn clear(obj: &mut EngineStructs){
@@ -100,7 +100,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                 play(data);
             }
             "genmove" => {
-                
+                get_net_input(obj);
             }
             "showboard" => {
                 if data.len() == 1{

@@ -24,13 +24,31 @@ pub struct Net {
     size: usize,
 }
 
+impl Net {
+    /// x: [batch, in_channels, size, size] -> logits: [batch, size*size + 1]
+    pub fn forward(&self, x: Tensor<4>) -> (Tensor<2>, Tensor<2>) {
+        let [batch, _, _, _] = x.dims();
+        let x = self.act.forward(self.conv1.forward(x));
+        let x = self.act.forward(self.conv2.forward(x));
+        let x = self.act.forward(self.conv3.forward(x));
+        let x = self.act.forward(self.conv4.forward(x));
+
+        let flat = x.reshape([batch, self.channels * self.size * self.size]);
+        let policy_logits = self.policy_fc.forward(flat.clone());
+        let v = self.act.forward(self.value_fc1.forward(flat));
+        let value = self.tanh.forward(self.value_fc2.forward(v));
+
+        (policy_logits, value)
+    }
+}
+
 #[derive(Config, Debug)]
 pub struct NetConfig {
     #[config(default = 32)]
     pub channels: usize,
     #[config(default = 9)]
     pub size: usize,
-    #[config(default = 1)]
+    #[config(default = 16)]
     pub in_channels: usize,
     #[config(default = 64)]
     pub value_hidden: usize,
@@ -63,20 +81,109 @@ impl NetConfig {
     }
 }
 
-impl Net {
-    /// x: [batch, in_channels, size, size] -> logits: [batch, size*size + 1]
-    pub fn forward(&self, x: Tensor<4>) -> (Tensor<2>, Tensor<2>) {
-        let [batch, _, _, _] = x.dims();
-        let x = self.act.forward(self.conv1.forward(x));
-        let x = self.act.forward(self.conv2.forward(x));
-        let x = self.act.forward(self.conv3.forward(x));
-        let x = self.act.forward(self.conv4.forward(x));
+pub struct EngineStructs{
+    pub device: Device,
+    pub net: Net,
+    pub komi: f32,
+    pub current_size: u8,
+    pub board9_moves: Vec<[[u8;9];9]>,
+    pub board13_moves: Vec<[[u8;13];13]>,
+    pub board19_moves: Vec<[[u8;19];19]>,
+    pub white_capture: u16,
+    pub black_capture: u16,
+}
 
-        let flat = x.reshape([batch, self.channels * self.size * self.size]);
-        let policy_logits = self.policy_fc.forward(flat.clone());
-        let v = self.act.forward(self.value_fc1.forward(flat));
-        let value = self.tanh.forward(self.value_fc2.forward(v));
-
-        (policy_logits, value)
+impl Default for EngineStructs{
+    fn default() -> Self{
+        let device = Device::default();
+        Self{
+        net: NetConfig::new()
+            .with_size(19)
+            .with_in_channels(1)
+            .with_channels(32)
+            .init(&device),
+        device,
+        komi: 6.5,
+        current_size: 19,
+        board9_moves: vec![[[0;9];9]],
+        board13_moves: vec![[[0;13];13]],
+        board19_moves: vec![[[0;19];19]],
+        white_capture: 0,
+        black_capture: 0,
+        }
     }
+}
+
+fn push_board<const N: usize>(data: &mut Vec<f32>, board: &[[u8; N]; N]) {
+    for row in board {
+        for &cell in row {
+            data.push(cell as f32);
+        }
+    }
+}
+
+pub fn get_net_input(obj: &EngineStructs) -> Tensor<4> {
+    let channels: usize = 10;
+    let size: usize = obj.current_size as usize;
+    let mut data: Vec<f32> = Vec::with_capacity(channels * size * size);
+    //first 8 planes are the last 8 moves
+    for i in 0..8 as u16 {
+        match obj.current_size {
+            19 => {
+                let len = obj.board19_moves.len() as u16;
+                let idx = len.saturating_sub(1 + i) as usize;
+                let board = obj.board19_moves.get(idx).unwrap_or(&obj.board19_moves[0]);
+                push_board::<19>(&mut data, board);
+            }
+            13 => {
+                let len = obj.board13_moves.len() as u16;
+                let idx = len.saturating_sub(1 + i) as usize;
+                let board = obj.board13_moves.get(idx).unwrap_or(&obj.board13_moves[0]);
+                push_board::<13>(&mut data, board);
+            }
+            9 => {
+                let len = obj.board9_moves.len() as u16;
+                let idx = len.saturating_sub(1 + i) as usize;
+                let board = obj.board9_moves.get(idx).unwrap_or(&obj.board9_moves[0]);
+                push_board::<9>(&mut data, board);
+            }
+            _ => {
+                data.resize(data.len() + size * size, 0.0);
+            }
+        }
+    }
+    //9th plane for the komi value, normalized by 15.0 
+    let mut komi_plane = vec![obj.komi/15.0; size * size];
+    data.append(&mut komi_plane);
+    //10th plate for my colour, 1 for black, 0 for white
+    let mut color_plane = vec![];
+    let len:u16;
+    if obj.current_size == 19{
+        len = obj.board19_moves.len() as u16;
+    }
+    else if obj.current_size == 13{
+        len = obj.board13_moves.len() as u16;
+    }
+    else{
+        len = obj.board9_moves.len() as u16;
+    }
+    if len % 2 == 1{
+        color_plane = vec![1.0; size * size];
+    }
+    else{
+        color_plane = vec![0.0; size * size];
+    }
+    data.append(&mut color_plane);
+    for i in 0..channels as u16 {
+        for j in 0..size {
+            for k in 0..size {
+                print!(" {} ",data[i as usize * size * size + j * size + k]);
+            }
+            println!("");
+        }
+        println!("");
+        println!("");
+    }
+    let tensor_data = TensorData::new(data, Shape::new([1, channels, size, size]));
+    Tensor::<4>::from_data(tensor_data, &obj.device)
 }

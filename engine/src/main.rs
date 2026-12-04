@@ -1,12 +1,9 @@
 use burn::{
     tensor::{Device},
 };
-use go_core::{NetConfig,Net};
-
-use crate::structs::EngineStructs;
+use go_core::{Net, NetConfig,EngineStructs};
 
 mod gtp;
-mod structs;
 mod showboard;
 mod play;
 
