@@ -21,7 +21,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
         let mut data:Vec<&str> = command.trim().split(' ').collect();
         data.retain(|s| *s != " ");
         data.retain(|s| !s.is_empty());
-        if data.len() >0{
+        if data.len()>0{
             match data[0]{
             "protocol_version" => {
                 if data.len() == 1{
@@ -110,7 +110,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
             _ => {
                 println!("Command not found");
             }
+            }
         }
     }
-        }
 }

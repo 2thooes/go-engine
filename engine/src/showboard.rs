@@ -27,7 +27,7 @@ fn show_board9(array: &[[u8;9];9]){
                 symbol = 'O';
             }
             if array[i][j] == 2{
-                symbol = 'x';
+                symbol = 'X';
             }
             print!(" {} ",symbol);
         }
@@ -38,7 +38,7 @@ fn show_board9(array: &[[u8;9];9]){
 }
 
 fn show_board13(array: &[[u8;13];13]){
-    println!("  A  B  C  D  E  F  G  H  J  K  L  M  N");
+    println!("   A  B  C  D  E  F  G  H  J  K  L  M  N");
     for i in 0..13{
         print!("{}",13-i);
         if i>3 {print!(" ")};
@@ -54,7 +54,7 @@ fn show_board13(array: &[[u8;13];13]){
         }
         println!("{}",13-i);
     }
-    println!("  A  B  C  D  E  F  G  H  J  K  L  M  N");
+    println!("   A  B  C  D  E  F  G  H  J  K  L  M  N");
     io::stdout().flush().unwrap();
 }
 

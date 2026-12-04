@@ -129,17 +129,17 @@ pub fn is_legal_move(obj: &EngineStructs, x: u8, y: u8) -> bool {
     }
     match size {
         19 => {
-            if obj.board19_moves[obj.board19_moves.len() - 1][(size - y) as usize][(x - 1) as usize] != 0 {
+            if obj.board19_moves[obj.board19_moves.len() - 1][(y -1) as usize][(x - 1) as usize] != 0 {
                 return false;
             }
         }
         13 => {
-            if obj.board13_moves[obj.board13_moves.len() - 1][(size - y) as usize][(x - 1) as usize] != 0 {
+            if obj.board13_moves[obj.board13_moves.len() - 1][(y - 1) as usize][(x - 1) as usize] != 0 {
                 return false;
             }
         }
         9 => {
-            if obj.board9_moves[obj.board9_moves.len() - 1][(size - y) as usize][(x - 1) as usize] != 0 {
+            if obj.board9_moves[obj.board9_moves.len() - 1][(y - 1) as usize][(x - 1) as usize] != 0 {
                 return false;
             }
         }
@@ -149,7 +149,7 @@ pub fn is_legal_move(obj: &EngineStructs, x: u8, y: u8) -> bool {
 }
 
 pub fn get_net_input(obj: &EngineStructs) -> Tensor<4> {
-    let channels: usize = 10;
+    let channels: usize = 11;
     let size: usize = obj.current_size as usize;
     let mut data: Vec<f32> = Vec::with_capacity(channels * size * size);
     //first 8 planes are the last 8 moves
@@ -181,7 +181,7 @@ pub fn get_net_input(obj: &EngineStructs) -> Tensor<4> {
     //9th plane for the komi value, normalized by 15.0 
     let mut komi_plane = vec![obj.komi/15.0; size * size];
     data.append(&mut komi_plane);
-    //10th plate for my colour, 1 for black, 0 for white
+    //10th plane for my colour, 1 for black, 0 for white
     let mut color_plane = vec![];
     let len:u16;
     if obj.current_size == 19{
@@ -200,6 +200,16 @@ pub fn get_net_input(obj: &EngineStructs) -> Tensor<4> {
         color_plane = vec![0.0; size * size];
     }
     data.append(&mut color_plane);
+    //11th plane for legal moves, 1 for legal, 0 for illegal
+    for y in 1..=size as u8 {
+        for x in 1..=size as u8 {
+            if is_legal_move(obj, x, y) {
+                data.push(1.0);
+            } else {
+                data.push(0.0);
+            }
+        }
+    }
     for i in 0..channels as u16 {
         for j in 0..size {
             for k in 0..size {
