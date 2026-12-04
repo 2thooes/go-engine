@@ -97,7 +97,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                 }
             }
             "play" => {
-                play(data);
+                play(obj, data);
             }
             "genmove" => {
                 get_net_input(obj);

@@ -122,6 +122,32 @@ fn push_board<const N: usize>(data: &mut Vec<f32>, board: &[[u8; N]; N]) {
     }
 }
 
+pub fn is_legal_move(obj: &EngineStructs, x: u8, y: u8) -> bool {
+    let size = obj.current_size;
+    if x < 1 || x > size || y < 1 || y > size {
+        return false;
+    }
+    match size {
+        19 => {
+            if obj.board19_moves[obj.board19_moves.len() - 1][(size - y) as usize][(x - 1) as usize] != 0 {
+                return false;
+            }
+        }
+        13 => {
+            if obj.board13_moves[obj.board13_moves.len() - 1][(size - y) as usize][(x - 1) as usize] != 0 {
+                return false;
+            }
+        }
+        9 => {
+            if obj.board9_moves[obj.board9_moves.len() - 1][(size - y) as usize][(x - 1) as usize] != 0 {
+                return false;
+            }
+        }
+        _ => return false,
+    }
+    true
+}
+
 pub fn get_net_input(obj: &EngineStructs) -> Tensor<4> {
     let channels: usize = 10;
     let size: usize = obj.current_size as usize;
