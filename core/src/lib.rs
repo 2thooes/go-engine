@@ -152,14 +152,34 @@ pub fn get_net_input(obj: &EngineStructs) -> Tensor<4> {
     let channels: usize = 11;
     let size: usize = obj.current_size as usize;
     let mut data: Vec<f32> = Vec::with_capacity(channels * size * size);
-    //first 8 planes are the last 8 moves
-    for i in 0..8 as u16 {
+    //first 8 planes are the last 4 moves
+    for i in 0..4 as u16 {
         match obj.current_size {
             19 => {
                 let len = obj.board19_moves.len() as u16;
                 let idx = len.saturating_sub(1 + i) as usize;
                 let board = obj.board19_moves.get(idx).unwrap_or(&obj.board19_moves[0]);
-                push_board::<19>(&mut data, board);
+                let mut enemy_stones: [[u8;19];19] = [[0;19];19];
+                let mut my_stones: [[u8;19];19] = [[0;19];19];
+                for j in 0..size {
+                    for k in 0..size {
+                        if board[j][k] == 1{
+                            my_stones[j][k] = 1;
+                            enemy_stones[j][k] = 0;
+                        }
+                        else if board[j][k] == 2{
+                            my_stones[j][k] = 0;
+                            enemy_stones[j][k] = 1;
+                        }
+                        else{
+                            my_stones[j][k] = 0;
+                            enemy_stones[j][k] = 0;
+                        }
+                        
+                    }
+                }
+                push_board::<19>(&mut data, &my_stones);
+                push_board::<19>(&mut data, &enemy_stones);
             }
             13 => {
                 let len = obj.board13_moves.len() as u16;
