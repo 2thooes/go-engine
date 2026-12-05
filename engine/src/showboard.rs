@@ -65,10 +65,10 @@ fn show_board19(array: &[[u8;19];19]){
         if row>9 {print!(" ")};
         for j in 0..19{
             let mut symbol:char = '*';
-            if array[19 - row -1][j] == 1{
+            if array[row][j] == 1{
                 symbol = 'O';
             }
-            if array[19 - row - 1][j] == 2{
+            if array[row][j] == 2{
                 symbol = 'x';
             }
             print!(" {} ",symbol);

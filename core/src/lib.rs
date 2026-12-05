@@ -125,22 +125,22 @@ fn push_board<const N: usize>(data: &mut Vec<f32>, board: &[[u8; N]; N]) {
 
 pub fn is_legal_move(obj: &EngineStructs, x: u8, y: u8) -> bool {
     let size = obj.current_size;
-    if x < 1 || x > size || y < 1 || y > size {
+    if x < 0 || x >= size || y < 0 || y >= size {
         return false;
     }
     match size {
         19 => {
-            if obj.board19_moves[obj.board19_moves.len() - 1][(y -1) as usize][(x - 1) as usize] != 0 {
+            if obj.board19_moves[obj.board19_moves.len() - 1][(y ) as usize][(x ) as usize] != 0 {
                 return false;
             }
         }
         13 => {
-            if obj.board13_moves[obj.board13_moves.len() - 1][(y - 1) as usize][(x - 1) as usize] != 0 {
+            if obj.board13_moves[obj.board13_moves.len() - 1][(y) as usize][(x ) as usize] != 0 {
                 return false;
             }
         }
         9 => {
-            if obj.board9_moves[obj.board9_moves.len() - 1][(y - 1) as usize][(x - 1) as usize] != 0 {
+            if obj.board9_moves[obj.board9_moves.len() - 1][(y) as usize][(x) as usize] != 0 {
                 return false;
             }
         }
@@ -262,8 +262,8 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
     }
     data.append(&mut color_plane);
     //11th plane for legal moves, 1 for legal, 0 for illegal
-    for y in 1..=size as u8 {
-        for x in 1..=size as u8 {
+    for y in 0..size as u8 {
+        for x in 0..size as u8 {
             if is_legal_move(obj, x, y) {
                 data.push(1.0);
             } else {
