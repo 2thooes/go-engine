@@ -281,7 +281,7 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
         println!("");
         println!("");
     }
-    thread::sleep(Duration::from_secs(2));
+    thread::sleep(Duration::from_secs(1));
     let tensor_data = TensorData::new(data, Shape::new([1, channels, size, size]));
     Tensor::<4>::from_data(tensor_data, &obj.device)
 }
@@ -292,17 +292,17 @@ pub fn make_move(obj: &mut EngineStructs, x: u8, y: u8, colour: &str) {
     match size {
         19 => {
             let mut board = obj.board19_moves.last().copied().unwrap_or([[0; 19]; 19]);
-            board[19 - y as usize - 1][x as usize ] = stone_value;
+            board[(y) as usize][(x) as usize ] = stone_value;
             obj.board19_moves.push(board);
         }
         13 => {
             let mut board = obj.board13_moves.last().copied().unwrap_or([[0; 13]; 13]);
-            board[13- y as usize - 1][x as usize ] = stone_value;
+            board[(y) as usize][(x) as usize ] = stone_value;
             obj.board13_moves.push(board);
         }
         9 => {
             let mut board = obj.board9_moves.last().copied().unwrap_or([[0; 9]; 9]);
-            board[9 - y as usize - 1][x as usize ] = stone_value;
+            board[(y) as usize][(x) as usize ] = stone_value;
             obj.board9_moves.push(board);
         }
         _ => return,

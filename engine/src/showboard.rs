@@ -60,20 +60,20 @@ fn show_board13(array: &[[u8;13];13]){
 
 fn show_board19(array: &[[u8;19];19]){
     println!("   A  B  C  D  E  F  G  H  J  K  L  M  N  O  P  Q  R  S  T");
-    for i in 0..19{
-        print!("{}",19-i);
-        if i>9 {print!(" ")};
+    for row in 0..19{
+        print!("{}",19-row);
+        if row>9 {print!(" ")};
         for j in 0..19{
             let mut symbol:char = '*';
-            if array[i][j] == 1{
+            if array[19 - row -1][j] == 1{
                 symbol = 'O';
             }
-            if array[i][j] == 2{
+            if array[19 - row - 1][j] == 2{
                 symbol = 'x';
             }
             print!(" {} ",symbol);
         }
-        println!("{}",19-i);
+        println!("{}",19-row);
     }
     println!("   A  B  C  D  E  F  G  H  J  K  L  M  N  O  P  Q  R  S  T");
     io::stdout().flush().unwrap();
