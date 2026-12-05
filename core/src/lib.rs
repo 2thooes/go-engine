@@ -150,6 +150,7 @@ pub fn is_legal_move(obj: &EngineStructs, x: u8, y: u8) -> bool {
 }
 
 pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
+    println!("{:?}",obj.board9_moves[obj.board9_moves.len() - 1]);
     let channels: usize = 11;
     let size: usize = obj.current_size as usize;
     let mut data: Vec<f32> = Vec::with_capacity(channels * size * size);
@@ -160,79 +161,97 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
                 let len = obj.board19_moves.len() as u16;
                 let idx = len.saturating_sub(1 + i) as usize;
                 let board = obj.board19_moves.get(idx).unwrap_or(&obj.board19_moves[0]);
-                let mut enemy_stones: [[u8;19];19] = [[0;19];19];
-                let mut my_stones: [[u8;19];19] = [[0;19];19];
+                let mut black_stones: [[u8;19];19] = [[0;19];19];
+                let mut white_stones: [[u8;19];19] = [[0;19];19];
                 for j in 0..size {
                     for k in 0..size {
-                        if board[j][k] == obj.board19_moves.len() as u8 % 2 + 1{
-                            my_stones[j][k] = 1;
-                            enemy_stones[j][k] = 0;
+                        if board[j][k] == 2{
+                            white_stones[j][k] = 1;
+                            black_stones[j][k] = 0;
                         }
-                        else if board[j][k] == (obj.board19_moves.len() as u8 + 1) % 2 + 1{
-                            my_stones[j][k] = 0;
-                            enemy_stones[j][k] = 1;
+                        else if board[j][k] == 1{
+                            white_stones[j][k] = 0;
+                            black_stones[j][k] = 1;
                         }
                         else{
-                            my_stones[j][k] = 0;
-                            enemy_stones[j][k] = 0;
+                            white_stones[j][k] = 0;
+                            black_stones[j][k] = 0;
                         }
                         
                     }
                 }
-                push_board::<19>(&mut data, &my_stones);
-                push_board::<19>(&mut data, &enemy_stones);
+                if obj.board19_moves.len() as u8 % 2 == 1{
+                    push_board::<19>(&mut data, &white_stones);
+                    push_board::<19>(&mut data, &black_stones);
+                }
+                else{
+                    push_board::<19>(&mut data, &black_stones);
+                    push_board::<19>(&mut data, &white_stones);
+                }
             }
             13 => {
                 let len = obj.board13_moves.len() as u16;
                 let idx = len.saturating_sub(1 + i) as usize;
                 let board = obj.board13_moves.get(idx).unwrap_or(&obj.board13_moves[0]);
-                let mut enemy_stones: [[u8;13];13] = [[0;13];13];
-                let mut my_stones: [[u8;13];13] = [[0;13];13];
+                let mut black_stones: [[u8;13];13] = [[0;13];13];
+                let mut white_stones: [[u8;13];13] = [[0;13];13];
                 for j in 0..size {
                     for k in 0..size {
-                        if board[j][k] == 1{
-                            my_stones[j][k] = 1;
-                            enemy_stones[j][k] = 0;
+                        if board[j][k] == 2{
+                            white_stones[j][k] = 1;
+                            black_stones[j][k] = 0;
                         }
-                        else if board[j][k] == 2{
-                            my_stones[j][k] = 0;
-                            enemy_stones[j][k] = 1;
+                        else if board[j][k] == 1{
+                            white_stones[j][k] = 0;
+                            black_stones[j][k] = 1;
                         }
                         else{
-                            my_stones[j][k] = 0;
-                            enemy_stones[j][k] = 0;
+                            white_stones[j][k] = 0;
+                            black_stones[j][k] = 0;
                         }
                         
                     }
                 }
-                push_board::<13>(&mut data, &my_stones);
-                push_board::<13>(&mut data, &enemy_stones);
+                if obj.board13_moves.len() as u8 % 2 == 1{
+                    push_board::<13>(&mut data, &white_stones);
+                    push_board::<13>(&mut data, &black_stones);
+                }
+                else{
+                    push_board::<13>(&mut data, &black_stones);
+                    push_board::<13>(&mut data, &white_stones);
+                }
             }
             9 => {
                 let len = obj.board9_moves.len() as u16;
                 let idx = len.saturating_sub(1 + i) as usize;
                 let board = obj.board9_moves.get(idx).unwrap_or(&obj.board9_moves[0]);
-                let mut enemy_stones: [[u8;9];9] = [[0;9];9];
-                let mut my_stones: [[u8;9];9] = [[0;9];9];
+                let mut black_stones: [[u8;9];9] = [[0;9];9];
+                let mut white_stones: [[u8;9];9] = [[0;9];9];
                 for j in 0..size {
                     for k in 0..size {
-                        if board[j][k] == 1{
-                            my_stones[j][k] = 1;
-                            enemy_stones[j][k] = 0;
+                        if board[j][k] == 2{
+                            white_stones[j][k] = 1;
+                            black_stones[j][k] = 0;
                         }
-                        else if board[j][k] == 2{
-                            my_stones[j][k] = 0;
-                            enemy_stones[j][k] = 1;
+                        else if board[j][k] == 1{
+                            white_stones[j][k] = 0;
+                            black_stones[j][k] = 1;
                         }
                         else{
-                            my_stones[j][k] = 0;
-                            enemy_stones[j][k] = 0;
+                            white_stones[j][k] = 0;
+                            black_stones[j][k] = 0;
                         }
                         
                     }
                 }
-                push_board::<9>(&mut data, &my_stones);
-                push_board::<9>(&mut data, &enemy_stones);
+                if obj.board9_moves.len() as u8 % 2 == 1{
+                    push_board::<9>(&mut data, &white_stones);
+                    push_board::<9>(&mut data, &black_stones);
+                }
+                else{
+                    push_board::<9>(&mut data, &black_stones);
+                    push_board::<9>(&mut data, &white_stones);
+                }
             }
             _ => {
                 data.resize(data.len() + size * size, 0.0);
@@ -289,7 +308,8 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
 pub fn make_move(obj: &mut EngineStructs, x: u8, y: u8, colour: &str) {
     println!("{},{}",x,y);
     let size = obj.current_size;
-    let stone_value = if colour == "b" || colour == "black" { 1 } else { 2 };
+    println!("{}",colour);
+    let stone_value = if colour.to_lowercase() == "b" || colour.to_lowercase() == "black" { 1 } else { 2 };
     match size {
         19 => {
             let mut board = obj.board19_moves.last().copied().unwrap_or([[0; 19]; 19]);
