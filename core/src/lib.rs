@@ -164,11 +164,11 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
                 let mut my_stones: [[u8;19];19] = [[0;19];19];
                 for j in 0..size {
                     for k in 0..size {
-                        if board[j][k] == 1{
+                        if board[j][k] == obj.board19_moves.len() as u8 % 2 + 1{
                             my_stones[j][k] = 1;
                             enemy_stones[j][k] = 0;
                         }
-                        else if board[j][k] == 2{
+                        else if board[j][k] == (obj.board19_moves.len() as u8 + 1) % 2 + 1{
                             my_stones[j][k] = 0;
                             enemy_stones[j][k] = 1;
                         }
