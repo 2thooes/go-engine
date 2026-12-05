@@ -1,20 +1,20 @@
 use burn::{
     tensor::{Device},
+    prelude::*,
 };
-use go_core::{NetConfig,Net};
+use go_core::{NetConfig,Net,EngineStructs};
 
 mod cmd;
 mod functions;
 
-
-fn match_cmd(arguments: (String,String), neural_network:&mut Net, board_size:&mut usize){
+fn match_cmd(arguments: (String,String), obj: &mut EngineStructs){
 
     match arguments.0.as_str(){
         "boardsize" => {
             let size: usize = arguments.1.trim().parse().expect("expected a valid usize");
             if size == 9 || size == 13 || size == 19{
-                *neural_network = functions::new_board(size);
-                *board_size = size;
+                obj.net = functions::new_board(size);
+                obj.current_size = size as u8;
             } 
             else{
                 println!("\"boardsize\" cannot be called with argument {}",arguments.1);
@@ -22,11 +22,11 @@ fn match_cmd(arguments: (String,String), neural_network:&mut Net, board_size:&mu
         }
         "datatrain" => {
             let size: u64 = arguments.1.trim().parse().expect("expected a valid usize");
-            functions::data_train(board_size,neural_network);
+            functions::data_train(obj);
         },
         "selftrain" => {
             let size: u64 = arguments.1.trim().parse().expect("expected a valid usize");
-            functions::self_train();
+            functions::self_train(obj);
         },
         _ => println!("err"),
     }
@@ -34,18 +34,13 @@ fn match_cmd(arguments: (String,String), neural_network:&mut Net, board_size:&mu
 
 fn main()-> Result<(), Box<dyn std::error::Error>> {
     let device = Device::default();
-    let mut neural_network:Net = NetConfig::new()
-        .with_size(19)
-        .with_in_channels(1)
-        .with_channels(32)
-        .init(&device);
-    let mut board_size:usize = 19;//value by default
+    let mut obj = EngineStructs::default();
 
     loop {
         let command = cmd::command_line_input();
         match command{
             Some(arguments) => {
-                match_cmd(arguments,&mut neural_network,&mut board_size);
+                match_cmd(arguments,&mut obj);
             }
             None =>{
                 println!("no arguments were recieved");

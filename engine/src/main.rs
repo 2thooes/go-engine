@@ -12,7 +12,7 @@ fn main() {
     let device = Device::default();
 
     let mut obj = EngineStructs::default();
-
+    
     gtp::gtp_loop(&mut obj);
     
 }

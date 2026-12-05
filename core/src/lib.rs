@@ -46,9 +46,9 @@ impl Net {
 pub struct NetConfig {
     #[config(default = 32)]
     pub channels: usize,
-    #[config(default = 9)]
+    #[config(default = 19)]
     pub size: usize,
-    #[config(default = 16)]
+    #[config(default = 11)]
     pub in_channels: usize,
     #[config(default = 64)]
     pub value_hidden: usize,
@@ -99,7 +99,7 @@ impl Default for EngineStructs{
         Self{
         net: NetConfig::new()
             .with_size(19)
-            .with_in_channels(1)
+            .with_in_channels(11)
             .with_channels(32)
             .init(&device),
         device,
@@ -148,7 +148,7 @@ pub fn is_legal_move(obj: &EngineStructs, x: u8, y: u8) -> bool {
     true
 }
 
-pub fn get_net_input(obj: &EngineStructs) -> Tensor<4> {
+pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
     let channels: usize = 11;
     let size: usize = obj.current_size as usize;
     let mut data: Vec<f32> = Vec::with_capacity(channels * size * size);
@@ -242,4 +242,27 @@ pub fn get_net_input(obj: &EngineStructs) -> Tensor<4> {
     }
     let tensor_data = TensorData::new(data, Shape::new([1, channels, size, size]));
     Tensor::<4>::from_data(tensor_data, &obj.device)
+}
+
+pub fn make_move(obj: &mut EngineStructs, x: u8, y: u8, colour: &str) {
+    let size = obj.current_size;
+    let stone_value = if colour == "b" || colour == "black" { 1 } else { 2 };
+    match size {
+        19 => {
+            let mut board = obj.board19_moves.last().copied().unwrap_or([[0; 19]; 19]);
+            board[19 - y as usize][x as usize - 1] = stone_value;
+            obj.board19_moves.push(board);
+        }
+        13 => {
+            let mut board = obj.board13_moves.last().copied().unwrap_or([[0; 13]; 13]);
+            board[13- y as usize][x as usize - 1] = stone_value;
+            obj.board13_moves.push(board);
+        }
+        9 => {
+            let mut board = obj.board9_moves.last().copied().unwrap_or([[0; 9]; 9]);
+            board[9 - y as usize][x as usize - 1] = stone_value;
+            obj.board9_moves.push(board);
+        }
+        _ => return,
+    };
 }
