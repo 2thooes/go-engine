@@ -13,7 +13,7 @@ use std::{error::Error, fs};
 pub fn new_board(size: usize, device: Device) -> Net{
     let net = NetConfig::new()
         .with_size(size)
-        .with_in_channels(11)
+        .with_in_channels(12)
         .with_channels(32)
         .init(&device);
     net
@@ -44,7 +44,7 @@ pub fn data_train(obj: &mut EngineStructs){
                 .collect();
             for i in moves{
                 make_move(obj, i.1, i.2, &i.0);
-                println!("{},{}",i.1,i.2);
+                
                 data.push(get_net_input(obj));
             }
         }

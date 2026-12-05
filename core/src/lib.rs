@@ -49,7 +49,7 @@ pub struct NetConfig {
     pub channels: usize,
     #[config(default = 19)]
     pub size: usize,
-    #[config(default = 11)]
+    #[config(default = 12)]
     pub in_channels: usize,
     #[config(default = 64)]
     pub value_hidden: usize,
@@ -100,7 +100,7 @@ impl Default for EngineStructs{
         Self{
         net: NetConfig::new()
             .with_size(19)
-            .with_in_channels(11)
+            .with_in_channels(12)
             .with_channels(32)
             .init(&device),
         device,
@@ -151,7 +151,7 @@ pub fn is_legal_move(obj: &EngineStructs, x: u8, y: u8) -> bool {
 
 pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
     println!("{:?}",obj.board9_moves[obj.board9_moves.len() - 1]);
-    let channels: usize = 11;
+    let channels: usize = 12;
     let size: usize = obj.current_size as usize;
     let mut data: Vec<f32> = Vec::with_capacity(channels * size * size);
     //first 8 planes are the last 4 moves
@@ -290,6 +290,55 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
             }
         }
     }
+
+    //12th plane: enemy's last move.
+    // The enemy stone is opposite to the colour whose turn it is now.
+    let enemy_stone = if len % 2 == 1 { 2 } else { 1 }; // 1=black, 2=white
+    let mut last_enemy_move = vec![0.0; size * size];
+
+    match obj.current_size {
+        19 => {
+            if obj.board19_moves.len() >= 2 {
+                let previous = &obj.board19_moves[obj.board19_moves.len() - 2];
+                let current = &obj.board19_moves[obj.board19_moves.len() - 1];
+                for y in 0..size {
+                    for x in 0..size {
+                        if previous[y][x] == 0 && current[y][x] == enemy_stone {
+                            last_enemy_move[y * size + x] = 1.0;
+                        }
+                    }
+                }
+            }
+        }
+        13 => {
+            if obj.board13_moves.len() >= 2 {
+                let previous = &obj.board13_moves[obj.board13_moves.len() - 2];
+                let current = &obj.board13_moves[obj.board13_moves.len() - 1];
+                for y in 0..size {
+                    for x in 0..size {
+                        if previous[y][x] == 0 && current[y][x] == enemy_stone {
+                            last_enemy_move[y * size + x] = 1.0;
+                        }
+                    }
+                }
+            }
+        }
+        9 => {
+            if obj.board9_moves.len() >= 2 {
+                let previous = &obj.board9_moves[obj.board9_moves.len() - 2];
+                let current = &obj.board9_moves[obj.board9_moves.len() - 1];
+                for y in 0..size {
+                    for x in 0..size {
+                        if previous[y][x] == 0 && current[y][x] == enemy_stone {
+                            last_enemy_move[y * size + x] = 1.0;
+                        }
+                    }
+                }
+            }
+        }
+        _ => {}
+    }
+    data.append(&mut last_enemy_move);
     for i in 0..channels as u16 {
         for j in 0..size {
             for k in 0..size {
