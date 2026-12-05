@@ -10,8 +10,7 @@ use std::path::PathBuf;
 use sgf_parse::go::{parse, Move, Prop};
 use std::{error::Error, fs};
 
-pub fn new_board(size: usize) -> Net{
-    let device = Device::default();
+pub fn new_board(size: usize, device: Device) -> Net{
     let net = NetConfig::new()
         .with_size(size)
         .with_in_channels(11)
@@ -26,7 +25,7 @@ pub fn data_train(obj: &mut EngineStructs){
     println!("{}",file_path.display());
     if file_path.is_file() {//if file exists, we will download the weights to our model
         let mut store = BurnpackStore::from_file(format!("weights/net_{}x{}.bpk",obj.current_size,obj.current_size));
-        obj.net = NetConfig::new().init(&device);
+        obj.net = new_board(obj.current_size as usize, obj.device.clone());
         obj.net.load_from(&mut store).expect("не удалось загрузить из BurnpackStore");
     } else { //if file does not exists, we will create it and save the weights
         let mut store = BurnpackStore::from_file(format!("weights/net_{}x{}.bpk",obj.current_size,obj.current_size));

@@ -6,6 +6,7 @@ use burn::{
     prelude::*,
     tensor::Device,
 };
+use std::{thread, time::Duration};
 
 #[derive(Module, Debug)]
 pub struct Net {
@@ -185,13 +186,53 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
                 let len = obj.board13_moves.len() as u16;
                 let idx = len.saturating_sub(1 + i) as usize;
                 let board = obj.board13_moves.get(idx).unwrap_or(&obj.board13_moves[0]);
-                push_board::<13>(&mut data, board);
+                let mut enemy_stones: [[u8;13];13] = [[0;13];13];
+                let mut my_stones: [[u8;13];13] = [[0;13];13];
+                for j in 0..size {
+                    for k in 0..size {
+                        if board[j][k] == 1{
+                            my_stones[j][k] = 1;
+                            enemy_stones[j][k] = 0;
+                        }
+                        else if board[j][k] == 2{
+                            my_stones[j][k] = 0;
+                            enemy_stones[j][k] = 1;
+                        }
+                        else{
+                            my_stones[j][k] = 0;
+                            enemy_stones[j][k] = 0;
+                        }
+                        
+                    }
+                }
+                push_board::<13>(&mut data, &my_stones);
+                push_board::<13>(&mut data, &enemy_stones);
             }
             9 => {
                 let len = obj.board9_moves.len() as u16;
                 let idx = len.saturating_sub(1 + i) as usize;
                 let board = obj.board9_moves.get(idx).unwrap_or(&obj.board9_moves[0]);
-                push_board::<9>(&mut data, board);
+                let mut enemy_stones: [[u8;9];9] = [[0;9];9];
+                let mut my_stones: [[u8;9];9] = [[0;9];9];
+                for j in 0..size {
+                    for k in 0..size {
+                        if board[j][k] == 1{
+                            my_stones[j][k] = 1;
+                            enemy_stones[j][k] = 0;
+                        }
+                        else if board[j][k] == 2{
+                            my_stones[j][k] = 0;
+                            enemy_stones[j][k] = 1;
+                        }
+                        else{
+                            my_stones[j][k] = 0;
+                            enemy_stones[j][k] = 0;
+                        }
+                        
+                    }
+                }
+                push_board::<9>(&mut data, &my_stones);
+                push_board::<9>(&mut data, &enemy_stones);
             }
             _ => {
                 data.resize(data.len() + size * size, 0.0);
@@ -240,6 +281,7 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
         println!("");
         println!("");
     }
+    thread::sleep(Duration::from_secs(2));
     let tensor_data = TensorData::new(data, Shape::new([1, channels, size, size]));
     Tensor::<4>::from_data(tensor_data, &obj.device)
 }
@@ -250,17 +292,17 @@ pub fn make_move(obj: &mut EngineStructs, x: u8, y: u8, colour: &str) {
     match size {
         19 => {
             let mut board = obj.board19_moves.last().copied().unwrap_or([[0; 19]; 19]);
-            board[19 - y as usize][x as usize - 1] = stone_value;
+            board[19 - y as usize - 1][x as usize ] = stone_value;
             obj.board19_moves.push(board);
         }
         13 => {
             let mut board = obj.board13_moves.last().copied().unwrap_or([[0; 13]; 13]);
-            board[13- y as usize][x as usize - 1] = stone_value;
+            board[13- y as usize - 1][x as usize ] = stone_value;
             obj.board13_moves.push(board);
         }
         9 => {
             let mut board = obj.board9_moves.last().copied().unwrap_or([[0; 9]; 9]);
-            board[9 - y as usize][x as usize - 1] = stone_value;
+            board[9 - y as usize - 1][x as usize ] = stone_value;
             obj.board9_moves.push(board);
         }
         _ => return,

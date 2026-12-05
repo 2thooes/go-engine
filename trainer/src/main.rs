@@ -13,7 +13,7 @@ fn match_cmd(arguments: (String,String), obj: &mut EngineStructs){
         "boardsize" => {
             let size: usize = arguments.1.trim().parse().expect("expected a valid usize");
             if size == 9 || size == 13 || size == 19{
-                obj.net = functions::new_board(size);
+                obj.net = functions::new_board(size,obj.device.clone());
                 obj.current_size = size as u8;
             } 
             else{
