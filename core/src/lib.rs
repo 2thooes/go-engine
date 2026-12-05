@@ -287,6 +287,7 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
 }
 
 pub fn make_move(obj: &mut EngineStructs, x: u8, y: u8, colour: &str) {
+    println!("{},{}",x,y);
     let size = obj.current_size;
     let stone_value = if colour == "b" || colour == "black" { 1 } else { 2 };
     match size {

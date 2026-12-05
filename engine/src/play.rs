@@ -38,8 +38,8 @@ pub fn play(obj: &mut EngineStructs, data:Vec<&str>){
         println!("? invalid color or coordinate");
         return;
     }
-    let x_coord = first_coordinate.chars().next().unwrap() as u8 - 'a' as u8 + 1;
-    let y_coord = coord_lower[1..].parse::<u8>().unwrap_or(0);
+    let x_coord = first_coordinate.chars().next().unwrap() as u8 - 'a' as u8;
+    let y_coord = obj.current_size - coord_lower[1..].parse::<u8>().unwrap_or(0);
     if is_legal_move(&obj, x_coord, y_coord) {
         make_move(obj, x_coord, y_coord, colour);
         println!("= ");
