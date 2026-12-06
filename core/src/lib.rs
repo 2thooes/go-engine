@@ -84,36 +84,15 @@ impl NetConfig {
 
 #[derive(Debug, Clone)]
 pub struct Board{
-    pub size: usize,
+
     pub cells: Vec<u8>,
-}
-
-impl Board {
-    #[inline] 
-    pub fn get(&self, y: usize, x: usize) -> u8 { 
-        self.cells[y * self.size + x] 
-    }
-}
-
-impl Board {
-    #[inline] 
-    pub fn put(&mut self, y: usize, x: usize, value: u8) { 
-        self.cells[y * self.size + x] = value;
-    }
-}
-
-impl Board{
-    pub fn change_size(&mut self, new_size: usize) {
-        self.size = new_size;
-        self.cells.clear();
-        self.cells.resize(new_size * new_size, 0);
-    }
 }
 
 pub struct EngineStructs{
     pub device: Device,
     pub net: Net,
     pub komi: f32,
+    pub size: usize,
     pub board: Vec<Board>,
     pub white_capture: u16,
     pub black_capture: u16,
@@ -123,26 +102,50 @@ impl Default for EngineStructs{
     fn default() -> Self{
         let device = Device::default();
         Self{
-        net: NetConfig::new()
-            .with_size(19)
-            .with_in_channels(12)
-            .with_channels(32)
-            .init(&device),
-        device,
-        komi: 6.5,
-        board: vec![Board{size: 19, cells: vec![0; 19*19]}],
-        white_capture: 0,
-        black_capture: 0,
+            net: NetConfig::new()
+                .with_size(19)
+                .with_in_channels(12)
+                .with_channels(32)
+                .init(&device),
+            device,
+            komi: 6.5,
+            size: 19,
+            board: vec![Board{cells: vec![0; 19*19]}],
+            white_capture: 0,
+            black_capture: 0,
         }
     }
 }
 
+impl EngineStructs{
+    #[inline] 
+    pub fn get(&self,idx: usize, y: usize, x: usize) -> u8 { 
+        self.board[idx].cells[y * self.size + x] 
+    }
+}
+
+impl EngineStructs{
+    #[inline] 
+    pub fn put(&mut self,idx: usize, y: usize, x: usize, value: u8) { 
+        self.board[idx].cells[y * self.size + x] = value;
+    }
+}
+
+impl EngineStructs{
+    pub fn change_size(&mut self, new_size: usize) {
+        self.size = new_size;
+        self.board.clear();
+        self.board.push(Board {cells: vec![0; new_size * new_size] });
+    }
+}
+
 pub fn is_legal_move(obj: &EngineStructs, x: u8, y: u8) -> bool {
-    let size = obj.board[obj.board.len() - 1].size;
+    let size = obj.size;
     if x < 0 || x >= size as u8 || y < 0 || y >= size as u8 {
         return false;
     }
-    if obj.board[obj.board.len() - 1].get(y as usize, x as usize) != 0 {
+    let last_idx = obj.board.len() - 1;
+    if obj.get(last_idx, y as usize, x as usize) != 0 {
         return false;
     }
     true
@@ -151,23 +154,21 @@ pub fn is_legal_move(obj: &EngineStructs, x: u8, y: u8) -> bool {
 pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
     //println!("{:?}",obj.board9_moves[obj.board9_moves.len() - 1]);
     let channels: usize = 12;
-    let size: usize = obj.board[obj.board.len() - 1].size;
+    let size: usize = obj.size;
     let mut data: Vec<f32> = Vec::with_capacity(channels * size * size);
     //first 8 planes are the last 4 moves
     for i in 0..4 as u16 {
 
-        let len:u16 = obj.board.len() as u16;
-        let idx = len.saturating_sub(1 + i) as usize;
-        let board = obj.board.get(idx).unwrap_or(&obj.board[0]);
+        let len:usize = obj.board.len();
         let mut black_stones: Vec<u8> = vec![0; size * size];
         let mut white_stones: Vec<u8> = vec![0; size * size];
         for j in 0..size {
             for k in 0..size {
-                if board.get(j, k) == 2{
+                if obj.get(len - 1, j, k) == 2{
                     white_stones[j * size + k] = 1;
                     black_stones[j * size + k] = 0;
                 }
-                else if board.get(j, k) == 1{
+                else if obj.get(len - 1, j, k) == 1{
                     white_stones[j * size + k] = 0;
                     black_stones[j * size + k] = 1;
                 }
@@ -216,11 +217,11 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
     let mut last_enemy_move = vec![0.0; size * size];
 
     if obj.board.len() >= 2 {
-        let previous_board = &obj.board[obj.board.len() - 2];
-        let current_board = &obj.board[obj.board.len() - 1];
+        let previous_board_ind = obj.board.len() - 2;
+        let current_board_ind = obj.board.len() - 1;
         for y in 0..size {
             for x in 0..size {
-                if previous_board.get(y, x) == 0 && current_board.get(y, x) == enemy_stone {
+                if obj.get(previous_board_ind, y, x) == 0 && obj.get(current_board_ind, y, x) == enemy_stone {
                     last_enemy_move[y * size + x] = 1.0;
                 }
             }
@@ -247,7 +248,8 @@ pub fn make_move(obj: &mut EngineStructs, x: u8, y: u8, colour: &str) {
     println!("{},{}",x,y);
     println!("{}",colour);
     let stone_value = if colour.to_lowercase() == "b" || colour.to_lowercase() == "black" { 1 } else { 2 };
-    let mut board = obj.board.last().cloned().unwrap();
-    board.put(y as usize, x as usize, stone_value);
-    obj.board.push(board);
+    let last_index = obj.board.len() - 1;
+    let mut next_board = obj.board[last_index].clone();
+    next_board.cells[y as usize * obj.size + x as usize] = stone_value;
+    obj.board.push(next_board);
 }

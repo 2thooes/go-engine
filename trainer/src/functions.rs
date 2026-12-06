@@ -21,14 +21,14 @@ pub fn new_board(size: usize, device: Device) -> Net{
 
 pub fn data_train(obj: &mut EngineStructs){
     let device = Device::default();
-    let file_path = PathBuf::from(format!("weights/net_{}x{}.bpk", obj.current_size, obj.current_size));
+    let file_path = PathBuf::from(format!("weights/net_{}x{}.bpk", obj.size, obj.size));
     println!("{}",file_path.display());
     if file_path.is_file() {//if file exists, we will download the weights to our model
-        let mut store = BurnpackStore::from_file(format!("weights/net_{}x{}.bpk",obj.current_size,obj.current_size));
-        obj.net = new_board(obj.current_size as usize, obj.device.clone());
+        let mut store = BurnpackStore::from_file(format!("weights/net_{}x{}.bpk",obj.size,obj.size));
+        obj.net = new_board(obj.size as usize, obj.device.clone());
         obj.net.load_from(&mut store).expect("не удалось загрузить из BurnpackStore");
     } else { //if file does not exists, we will create it and save the weights
-        let mut store = BurnpackStore::from_file(format!("weights/net_{}x{}.bpk",obj.current_size,obj.current_size));
+        let mut store = BurnpackStore::from_file(format!("weights/net_{}x{}.bpk",obj.size,obj.size));
         obj.net.clone().save_into(&mut store);
     }
     println!("{}",obj.net);
@@ -57,7 +57,7 @@ pub fn self_train(obj: & EngineStructs){
 }
 
 fn game_data_from_sgf(obj: &EngineStructs, id: u32) -> Result<Vec<(&str,u8,u8)>, Box<dyn Error>> {
-    let text = fs::read_to_string(format!("training_data/{}x{}/{}.sgf",obj.current_size,obj.current_size,id))?;
+    let text = fs::read_to_string(format!("training_data/{}x{}/{}.sgf",obj.size,obj.size,id))?;
     let collection = parse(&text)?;
     let mut moves:Vec<(&str,u8,u8)> = vec![];
     for game_tree in &collection {

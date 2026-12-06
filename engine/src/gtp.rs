@@ -4,9 +4,9 @@ use go_core::{EngineStructs,get_net_input};
 use crate::play::play;
 
 fn clear(obj: &mut EngineStructs){
-    let size = obj.board[obj.board.len() - 1].size;
+    let size = obj.size;
     obj.board.clear();
-    obj.board.push(go_core::Board{size: size, cells: vec![0; (size) * (size)]});
+    obj.board.push(go_core::Board{cells: vec![0; (size) * (size)]});
     obj.white_capture = 0;
     obj.black_capture = 0;
 }
@@ -49,7 +49,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                 }
             }
             "list_commands" => {
-                    print!("= ");
+                    println!("= ");
                     for command in all_supported_commands{
                         println!("{}",command);
                     }
@@ -62,11 +62,9 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                     match data[1].parse::<u8>() {
                         Ok(number) => {
                             if number == 19 || number == 13 || number == 9 {
-                                let mut board = obj.board.last().cloned().unwrap();
-                                let smth = obj.board.len() - 1;
-                                obj.board[smth].size = number as usize;
-                                println!("{}",obj.board[obj.board.len() - 1].size);
                                 clear(obj);
+                                obj.change_size(number as usize);
+                                println!("= ");
                             }
                             else {
                                 println!("? unacceptable size");

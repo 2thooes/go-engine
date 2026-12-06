@@ -43,7 +43,7 @@ pub fn play(obj: &mut EngineStructs, data:Vec<&str>){
         // пропускаем букву "i"
         x_coord -= 1;
     }
-    let y_coord = obj.board[obj.board.len() - 1].size as u8 - coord_lower[1..].parse::<u8>().unwrap_or(0);
+    let y_coord = obj.size as u8 - coord_lower[1..].parse::<u8>().unwrap_or(0);
     if is_legal_move(&obj, x_coord, y_coord) {
         make_move(obj, x_coord, y_coord, colour);
         println!("= ");
