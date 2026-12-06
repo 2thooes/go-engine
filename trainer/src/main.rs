@@ -2,19 +2,18 @@ use burn::{
     tensor::{Device},
     prelude::*,
 };
-use go_core::{NetConfig,Net,EngineStructs};
+use go_core::{NetConfig,Net,EngineStructs,change_size,Board};
 
 mod cmd;
 mod functions;
 
 fn match_cmd(arguments: (String,String), obj: &mut EngineStructs){
-
     match arguments.0.as_str(){
         "boardsize" => {
             let size: usize = arguments.1.trim().parse().expect("expected a valid usize");
             if size == 9 || size == 13 || size == 19{
                 obj.net = functions::new_board(size,obj.device.clone());
-                obj.current_size = size as u8;
+                obj.board.change_size(size as u8);
             } 
             else{
                 println!("\"boardsize\" cannot be called with argument {}",arguments.1);

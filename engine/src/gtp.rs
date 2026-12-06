@@ -4,9 +4,9 @@ use go_core::{EngineStructs,get_net_input};
 use crate::play::play;
 
 fn clear(obj: &mut EngineStructs){
-    obj.board9_moves  = vec![[[0;9];9]];
-    obj.board13_moves = vec![[[0;13];13]];
-    obj.board19_moves = vec![[[0;19];19]];
+    let size = obj.board[obj.board.len() - 1].size;
+    obj.board.clear();
+    obj.board.push(go_core::Board{size: size, cells: vec![0; (size) * (size)]});
     obj.white_capture = 0;
     obj.black_capture = 0;
 }
@@ -62,8 +62,10 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                     match data[1].parse::<u8>() {
                         Ok(number) => {
                             if number == 19 || number == 13 || number == 9 {
-                                obj.current_size = number;
-                                println!("{}",obj.current_size);
+                                let mut board = obj.board.last().cloned().unwrap();
+                                let smth = obj.board.len() - 1;
+                                obj.board[smth].size = number as usize;
+                                println!("{}",obj.board[obj.board.len() - 1].size);
                                 clear(obj);
                             }
                             else {

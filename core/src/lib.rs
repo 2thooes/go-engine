@@ -82,14 +82,39 @@ impl NetConfig {
     }
 }
 
+#[derive(Debug, Clone)]
+pub struct Board{
+    pub size: usize,
+    pub cells: Vec<u8>,
+}
+
+impl Board {
+    #[inline] 
+    pub fn get(&self, y: usize, x: usize) -> u8 { 
+        self.cells[y * self.size + x] 
+    }
+}
+
+impl Board {
+    #[inline] 
+    pub fn put(&mut self, y: usize, x: usize, value: u8) { 
+        self.cells[y * self.size + x] = value;
+    }
+}
+
+impl Board{
+    pub fn change_size(&mut self, new_size: usize) {
+        self.size = new_size;
+        self.cells.clear();
+        self.cells.resize(new_size * new_size, 0);
+    }
+}
+
 pub struct EngineStructs{
     pub device: Device,
     pub net: Net,
     pub komi: f32,
-    pub current_size: u8,
-    pub board9_moves: Vec<[[u8;9];9]>,
-    pub board13_moves: Vec<[[u8;13];13]>,
-    pub board19_moves: Vec<[[u8;19];19]>,
+    pub board: Vec<Board>,
     pub white_capture: u16,
     pub black_capture: u16,
 }
@@ -105,157 +130,60 @@ impl Default for EngineStructs{
             .init(&device),
         device,
         komi: 6.5,
-        current_size: 19,
-        board9_moves: vec![[[0;9];9]],
-        board13_moves: vec![[[0;13];13]],
-        board19_moves: vec![[[0;19];19]],
+        board: vec![Board{size: 19, cells: vec![0; 19*19]}],
         white_capture: 0,
         black_capture: 0,
         }
     }
 }
 
-fn push_board<const N: usize>(data: &mut Vec<f32>, board: &[[u8; N]; N]) {
-    for row in board {
-        for &cell in row {
-            data.push(cell as f32);
-        }
-    }
-}
-
 pub fn is_legal_move(obj: &EngineStructs, x: u8, y: u8) -> bool {
-    let size = obj.current_size;
-    if x < 0 || x >= size || y < 0 || y >= size {
+    let size = obj.board[obj.board.len() - 1].size;
+    if x < 0 || x >= size as u8 || y < 0 || y >= size as u8 {
         return false;
     }
-    match size {
-        19 => {
-            if obj.board19_moves[obj.board19_moves.len() - 1][(y ) as usize][(x ) as usize] != 0 {
-                return false;
-            }
-        }
-        13 => {
-            if obj.board13_moves[obj.board13_moves.len() - 1][(y) as usize][(x ) as usize] != 0 {
-                return false;
-            }
-        }
-        9 => {
-            if obj.board9_moves[obj.board9_moves.len() - 1][(y) as usize][(x) as usize] != 0 {
-                return false;
-            }
-        }
-        _ => return false,
+    if obj.board[obj.board.len() - 1].get(y as usize, x as usize) != 0 {
+        return false;
     }
     true
 }
 
 pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
-    println!("{:?}",obj.board9_moves[obj.board9_moves.len() - 1]);
+    //println!("{:?}",obj.board9_moves[obj.board9_moves.len() - 1]);
     let channels: usize = 12;
-    let size: usize = obj.current_size as usize;
+    let size: usize = obj.board[obj.board.len() - 1].size;
     let mut data: Vec<f32> = Vec::with_capacity(channels * size * size);
     //first 8 planes are the last 4 moves
     for i in 0..4 as u16 {
-        match obj.current_size {
-            19 => {
-                let len = obj.board19_moves.len() as u16;
-                let idx = len.saturating_sub(1 + i) as usize;
-                let board = obj.board19_moves.get(idx).unwrap_or(&obj.board19_moves[0]);
-                let mut black_stones: [[u8;19];19] = [[0;19];19];
-                let mut white_stones: [[u8;19];19] = [[0;19];19];
-                for j in 0..size {
-                    for k in 0..size {
-                        if board[j][k] == 2{
-                            white_stones[j][k] = 1;
-                            black_stones[j][k] = 0;
-                        }
-                        else if board[j][k] == 1{
-                            white_stones[j][k] = 0;
-                            black_stones[j][k] = 1;
-                        }
-                        else{
-                            white_stones[j][k] = 0;
-                            black_stones[j][k] = 0;
-                        }
-                        
-                    }
+
+        let len:u16 = obj.board.len() as u16;
+        let idx = len.saturating_sub(1 + i) as usize;
+        let board = obj.board.get(idx).unwrap_or(&obj.board[0]);
+        let mut black_stones: Vec<u8> = vec![0; size * size];
+        let mut white_stones: Vec<u8> = vec![0; size * size];
+        for j in 0..size {
+            for k in 0..size {
+                if board.get(j, k) == 2{
+                    white_stones[j * size + k] = 1;
+                    black_stones[j * size + k] = 0;
                 }
-                if obj.board19_moves.len() as u8 % 2 == 1{
-                    push_board::<19>(&mut data, &white_stones);
-                    push_board::<19>(&mut data, &black_stones);
+                else if board.get(j, k) == 1{
+                    white_stones[j * size + k] = 0;
+                    black_stones[j * size + k] = 1;
                 }
                 else{
-                    push_board::<19>(&mut data, &black_stones);
-                    push_board::<19>(&mut data, &white_stones);
+                    white_stones[j * size + k] = 0;
+                    black_stones[j * size + k] = 0;
                 }
             }
-            13 => {
-                let len = obj.board13_moves.len() as u16;
-                let idx = len.saturating_sub(1 + i) as usize;
-                let board = obj.board13_moves.get(idx).unwrap_or(&obj.board13_moves[0]);
-                let mut black_stones: [[u8;13];13] = [[0;13];13];
-                let mut white_stones: [[u8;13];13] = [[0;13];13];
-                for j in 0..size {
-                    for k in 0..size {
-                        if board[j][k] == 2{
-                            white_stones[j][k] = 1;
-                            black_stones[j][k] = 0;
-                        }
-                        else if board[j][k] == 1{
-                            white_stones[j][k] = 0;
-                            black_stones[j][k] = 1;
-                        }
-                        else{
-                            white_stones[j][k] = 0;
-                            black_stones[j][k] = 0;
-                        }
-                        
-                    }
-                }
-                if obj.board13_moves.len() as u8 % 2 == 1{
-                    push_board::<13>(&mut data, &white_stones);
-                    push_board::<13>(&mut data, &black_stones);
-                }
-                else{
-                    push_board::<13>(&mut data, &black_stones);
-                    push_board::<13>(&mut data, &white_stones);
-                }
-            }
-            9 => {
-                let len = obj.board9_moves.len() as u16;
-                let idx = len.saturating_sub(1 + i) as usize;
-                let board = obj.board9_moves.get(idx).unwrap_or(&obj.board9_moves[0]);
-                let mut black_stones: [[u8;9];9] = [[0;9];9];
-                let mut white_stones: [[u8;9];9] = [[0;9];9];
-                for j in 0..size {
-                    for k in 0..size {
-                        if board[j][k] == 2{
-                            white_stones[j][k] = 1;
-                            black_stones[j][k] = 0;
-                        }
-                        else if board[j][k] == 1{
-                            white_stones[j][k] = 0;
-                            black_stones[j][k] = 1;
-                        }
-                        else{
-                            white_stones[j][k] = 0;
-                            black_stones[j][k] = 0;
-                        }
-                        
-                    }
-                }
-                if obj.board9_moves.len() as u8 % 2 == 1{
-                    push_board::<9>(&mut data, &white_stones);
-                    push_board::<9>(&mut data, &black_stones);
-                }
-                else{
-                    push_board::<9>(&mut data, &black_stones);
-                    push_board::<9>(&mut data, &white_stones);
-                }
-            }
-            _ => {
-                data.resize(data.len() + size * size, 0.0);
-            }
+        }
+        if len % 2 == 1{
+            data.extend(white_stones.iter().map(|&v| v as f32));
+            data.extend(black_stones.iter().map(|&v| v as f32));
+        }
+        else{
+            data.extend(black_stones.iter().map(|&v| v as f32));
+            data.extend(white_stones.iter().map(|&v| v as f32));
         }
     }
     //9th plane for the komi value, normalized by 15.0 
@@ -263,16 +191,7 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
     data.append(&mut komi_plane);
     //10th plane for my colour, 1 for black, 0 for white
     let mut color_plane = vec![];
-    let len:u16;
-    if obj.current_size == 19{
-        len = obj.board19_moves.len() as u16;
-    }
-    else if obj.current_size == 13{
-        len = obj.board13_moves.len() as u16;
-    }
-    else{
-        len = obj.board9_moves.len() as u16;
-    }
+    let len:u16 = obj.board.len() as u16;
     if len % 2 == 1{
         color_plane = vec![1.0; size * size];
     }
@@ -296,48 +215,18 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
     let enemy_stone = if len % 2 == 1 { 2 } else { 1 }; // 1=black, 2=white
     let mut last_enemy_move = vec![0.0; size * size];
 
-    match obj.current_size {
-        19 => {
-            if obj.board19_moves.len() >= 2 {
-                let previous = &obj.board19_moves[obj.board19_moves.len() - 2];
-                let current = &obj.board19_moves[obj.board19_moves.len() - 1];
-                for y in 0..size {
-                    for x in 0..size {
-                        if previous[y][x] == 0 && current[y][x] == enemy_stone {
-                            last_enemy_move[y * size + x] = 1.0;
-                        }
-                    }
+    if obj.board.len() >= 2 {
+        let previous_board = &obj.board[obj.board.len() - 2];
+        let current_board = &obj.board[obj.board.len() - 1];
+        for y in 0..size {
+            for x in 0..size {
+                if previous_board.get(y, x) == 0 && current_board.get(y, x) == enemy_stone {
+                    last_enemy_move[y * size + x] = 1.0;
                 }
             }
         }
-        13 => {
-            if obj.board13_moves.len() >= 2 {
-                let previous = &obj.board13_moves[obj.board13_moves.len() - 2];
-                let current = &obj.board13_moves[obj.board13_moves.len() - 1];
-                for y in 0..size {
-                    for x in 0..size {
-                        if previous[y][x] == 0 && current[y][x] == enemy_stone {
-                            last_enemy_move[y * size + x] = 1.0;
-                        }
-                    }
-                }
-            }
-        }
-        9 => {
-            if obj.board9_moves.len() >= 2 {
-                let previous = &obj.board9_moves[obj.board9_moves.len() - 2];
-                let current = &obj.board9_moves[obj.board9_moves.len() - 1];
-                for y in 0..size {
-                    for x in 0..size {
-                        if previous[y][x] == 0 && current[y][x] == enemy_stone {
-                            last_enemy_move[y * size + x] = 1.0;
-                        }
-                    }
-                }
-            }
-        }
-        _ => {}
     }
+
     data.append(&mut last_enemy_move);
     for i in 0..channels as u16 {
         for j in 0..size {
@@ -356,25 +245,9 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
 
 pub fn make_move(obj: &mut EngineStructs, x: u8, y: u8, colour: &str) {
     println!("{},{}",x,y);
-    let size = obj.current_size;
     println!("{}",colour);
     let stone_value = if colour.to_lowercase() == "b" || colour.to_lowercase() == "black" { 1 } else { 2 };
-    match size {
-        19 => {
-            let mut board = obj.board19_moves.last().copied().unwrap_or([[0; 19]; 19]);
-            board[(y) as usize][(x) as usize ] = stone_value;
-            obj.board19_moves.push(board);
-        }
-        13 => {
-            let mut board = obj.board13_moves.last().copied().unwrap_or([[0; 13]; 13]);
-            board[(y) as usize][(x) as usize ] = stone_value;
-            obj.board13_moves.push(board);
-        }
-        9 => {
-            let mut board = obj.board9_moves.last().copied().unwrap_or([[0; 9]; 9]);
-            board[(y) as usize][(x) as usize ] = stone_value;
-            obj.board9_moves.push(board);
-        }
-        _ => return,
-    };
+    let mut board = obj.board.last().cloned().unwrap();
+    board.put(y as usize, x as usize, stone_value);
+    obj.board.push(board);
 }
