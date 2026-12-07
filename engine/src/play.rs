@@ -1,6 +1,4 @@
-use go_core::{EngineStructs,is_legal_move,make_move};
-
-
+use go_core::{EngineStructs,tensor_prep::is_legal_move,make_move};
 
 pub fn play(obj: &mut EngineStructs, data:Vec<&str>){
     let possible_colours = ["b", "w", "black", "white"];

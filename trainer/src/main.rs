@@ -2,7 +2,7 @@ use burn::{
     tensor::{Device},
     prelude::*,
 };
-use go_core::{NetConfig,Net,EngineStructs,Board};
+use go_core::{NetConfig,Net,EngineStructs};
 
 mod cmd;
 mod functions;
@@ -47,7 +47,6 @@ fn main()-> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
-   
     /*let x: Tensor<4> = Tensor::random([1, 1, 9, 9], Distribution::Default, &device);
     let logits: Tensor<2> = net.forward(x);
     println!("logits shape: {:?}", logits.dims());

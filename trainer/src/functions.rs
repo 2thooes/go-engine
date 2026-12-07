@@ -3,7 +3,7 @@ use burn::{
     tensor::{Device, /*Distribution*/},
     prelude::*,
 };
-use go_core::{NetConfig,Net,EngineStructs,get_net_input,make_move};
+use go_core::{NetConfig,Net,EngineStructs,make_move,tensor_prep::get_net_input};
 //use std::path::Path;
 use burn_store::{BurnpackStore, ModuleSnapshot};
 use std::path::PathBuf;

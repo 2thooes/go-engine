@@ -1,6 +1,6 @@
 use std::io;
 use crate::showboard;
-use go_core::{EngineStructs,get_net_input};
+use go_core::{EngineStructs,tensor_prep::get_net_input};
 use crate::play::play;
 
 fn clear(obj: &mut EngineStructs){
