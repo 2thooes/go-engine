@@ -49,24 +49,18 @@ impl EngineStructs{
     pub fn get(&self,idx: usize, y: usize, x: usize) -> u8 { 
         self.board[idx].cells[y * self.size + x] 
     }
-}
 
-impl EngineStructs{
     #[inline] 
     pub fn put(&mut self,idx: usize, y: usize, x: usize, value: u8) { 
         self.board[idx].cells[y * self.size + x] = value;
     }
-}
 
-impl EngineStructs{
     pub fn change_size(&mut self, new_size: usize) {
         self.size = new_size;
         self.board.clear();
         self.board.push(Board {cells: vec![0; new_size * new_size] });
     }
-}
 
-impl EngineStructs{
     pub fn clear(&mut self) {
         let size = self.size;
         self.board.clear();
@@ -74,4 +68,15 @@ impl EngineStructs{
         self.white_capture = 0;
         self.black_capture = 0;
     }
+
+    pub fn make_move(&mut self, x: u8, y: u8, colour: &str) {
+        println!("{},{}",x,y);
+        println!("{}",colour);
+        let stone_value = if colour.to_lowercase() == "b" || colour.to_lowercase() == "black" { 1 } else { 2 };
+        let last_index = self.board.len() - 1;
+        let mut next_board = self.board[last_index].clone();
+        next_board.cells[y as usize * self.size + x as usize] = stone_value;
+        self.board.push(next_board);
+    }
 }
+ 

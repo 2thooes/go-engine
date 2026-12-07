@@ -3,7 +3,7 @@ use burn::{
     tensor::{Device, /*Distribution*/},
     prelude::*,
 };
-use go_core::{NetConfig,Net,EngineStructs,make_move,tensor_prep::get_net_input};
+use go_core::{NetConfig,Net,EngineStructs,tensor_prep::get_net_input};
 //use std::path::Path;
 use burn_store::{BurnpackStore, ModuleSnapshot};
 use std::path::PathBuf;
@@ -43,7 +43,7 @@ pub fn data_train(obj: &mut EngineStructs){
                 .map(|(s, a, b)| (s.to_string(), a, b))
                 .collect();
             for i in moves{
-                make_move(obj, i.1, i.2, &i.0);
+                obj.make_move(i.1, i.2, &i.0);
                 
                 data.push(get_net_input(obj));
             }
