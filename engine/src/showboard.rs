@@ -13,7 +13,7 @@ pub fn show_board(obj:&EngineStructs){
     for y in 0..size{
         print!("{:>2} ", size - y);
         for x in 0..size{
-            let last_idx = obj.board.len() - 1;
+            let last_idx = obj.last_ind();
             let cell_value = obj.get(last_idx, y as usize, x as usize);
             let cell_char = match cell_value {
                 0 => '.',

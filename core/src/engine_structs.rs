@@ -55,6 +55,10 @@ impl EngineStructs{
         self.board[idx].cells[y * self.size + x] = value;
     }
 
+    pub fn last_ind(&self) -> usize {
+        self.board.len() - 1
+    }
+
     pub fn change_size(&mut self, new_size: usize) {
         self.size = new_size;
         self.board.clear();
@@ -71,7 +75,7 @@ impl EngineStructs{
 
     pub fn make_move(&mut self, x: u8, y: u8, colour: &str) {
         let stone_value = if colour.to_lowercase() == "b" || colour.to_lowercase() == "black" { 1 } else { 2 };
-        let last_index = self.board.len() - 1;
+        let last_index = self.last_ind();
         let mut next_board = self.board[last_index].clone();
         next_board.cells[y as usize * self.size + x as usize] = stone_value;
         self.board.push(next_board);
@@ -81,7 +85,7 @@ impl EngineStructs{
     pub fn resolve_captures(&mut self,colour:&str){
         let mut enemy_kill = false;
         let my_num = if colour.to_lowercase() == "b" || colour.to_lowercase() == "black" { 1 } else { 2 };
-        let last_idx = self.board.len() - 1;
+        let last_idx = self.last_ind();
         let enemy_num = if colour.to_lowercase() == "b" || colour.to_lowercase() == "black" { 2 } else { 1 };
         
         let mut visited_stones = Vec::<(u8,u8)>::new();
@@ -131,11 +135,11 @@ impl EngineStructs{
 
     fn test_liberties(&mut self, x: usize, y: usize, my_colour: u8, visited: &mut Vec<(u8, u8)>) -> bool{
 
-        if self.get(self.board.len()-1, y as usize, x as usize) == 0{
+        if self.get(self.last_ind(), y as usize, x as usize) == 0{
             return true;
         }
 
-        if self.get(self.board.len()-1, y as usize, x as usize) != my_colour{
+        if self.get(self.last_ind(), y as usize, x as usize) != my_colour{
             return false;
         }
         visited.push((x as u8, y as u8));
@@ -144,7 +148,7 @@ impl EngineStructs{
         let mut up_res:bool = false;
         let mut down_res:bool = false;
         
-        if my_colour == self.get(self.board.len()-1, y as usize, x as usize){
+        if my_colour == self.get(self.last_ind(), y as usize, x as usize){
             if y > 0 && !visited.contains(&(x as u8, y as u8-1)){
                 up_res = self.test_liberties(x as usize, y as usize-1, my_colour, visited);
             }

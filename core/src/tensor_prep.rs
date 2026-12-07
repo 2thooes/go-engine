@@ -22,7 +22,7 @@ pub fn is_legal_move(obj: &EngineStructs, x: u8, y: u8, colour: &str) -> bool {
     if x >= size as u8 || y >= size as u8 {
         return false;
     }
-    let last_idx = obj.board.len() - 1;
+    let last_idx = obj.last_ind();
     if obj.get(last_idx, y as usize, x as usize) != 0 {
         return false;
     }
@@ -36,30 +36,29 @@ pub fn is_legal_move(obj: &EngineStructs, x: u8, y: u8, colour: &str) -> bool {
     }
 
     //Check if the position repeating itself
-    if obj.board.contains(&temp_obj.board[temp_obj.board.len() - 1]) {
+    if obj.board.contains(&temp_obj.board[temp_obj.last_ind()]) {
         return false;
     }
     true
 }
 
 pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
-    //println!("{:?}",obj.board9_moves[obj.board9_moves.len() - 1]);
     let channels: usize = 12;
     let size: usize = obj.size;
     let mut data: Vec<f32> = Vec::with_capacity(channels * size * size);
     //first 8 planes are the last 4 moves
     for i in 0..4 as u16 {
 
-        let len:usize = obj.board.len();
+        let len:usize = obj.last_ind();
         let mut black_stones: Vec<u8> = vec![0; size * size];
         let mut white_stones: Vec<u8> = vec![0; size * size];
         for j in 0..size {
             for k in 0..size {
-                if obj.get(len - 1, j, k) == 2{
+                if obj.get(len, j, k) == 2{
                     white_stones[j * size + k] = 1;
                     black_stones[j * size + k] = 0;
                 }
-                else if obj.get(len - 1, j, k) == 1{
+                else if obj.get(len, j, k) == 1{
                     white_stones[j * size + k] = 0;
                     black_stones[j * size + k] = 1;
                 }
@@ -109,8 +108,8 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
     let mut last_enemy_move = vec![0.0; size * size];
 
     if obj.board.len() >= 2 {
-        let previous_board_ind = obj.board.len() - 2;
-        let current_board_ind = obj.board.len() - 1;
+        let previous_board_ind = obj.last_ind() - 1;
+        let current_board_ind = obj.last_ind();
         for y in 0..size {
             for x in 0..size {
                 if obj.get(previous_board_ind, y, x) == 0 && obj.get(current_board_ind, y, x) == enemy_stone {
@@ -314,7 +313,7 @@ fn uses_latest_position_not_first() {
         let _ = legal(&e, 0, 0, B);
         let _ = legal(&e, 2, 2, W);
         assert_eq!(e.board[0].cells, before);
-        assert_eq!(e.board.len(), 1);
+        assert_eq!(e.last_ind(), 1);
         assert_eq!(e.black_capture, 0);
         assert_eq!(e.white_capture, 0);
     }
