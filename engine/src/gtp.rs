@@ -3,14 +3,6 @@ use crate::showboard;
 use go_core::{EngineStructs,tensor_prep::get_net_input};
 use crate::play::play;
 
-fn clear(obj: &mut EngineStructs){
-    let size = obj.size;
-    obj.board.clear();
-    obj.board.push(go_core::Board{cells: vec![0; (size) * (size)]});
-    obj.white_capture = 0;
-    obj.black_capture = 0;
-}
-
 pub fn gtp_loop(obj:&mut EngineStructs){
     loop{
         let all_supported_commands = ["protocol_version","name","version","known_command","list_command","quit","boardsize","clear_board","komi","play","genmove","showboard"];
@@ -62,7 +54,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                     match data[1].parse::<u8>() {
                         Ok(number) => {
                             if number == 19 || number == 13 || number == 9 {
-                                clear(obj);
+                                obj.clear();
                                 obj.change_size(number as usize);
                                 println!("= ");
                             }
@@ -77,7 +69,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                 }
             }
             "clear_board" => {
-                clear(obj);
+                obj.clear();
                 println!("= ");
             }
             "komi" => {

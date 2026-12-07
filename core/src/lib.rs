@@ -18,8 +18,6 @@ pub use crate::net_config::NetConfig;
 pub use crate::engine_structs::EngineStructs;
 pub use crate::engine_structs::Board;
 
-
-
 pub fn make_move(obj: &mut EngineStructs, x: u8, y: u8, colour: &str) {
     println!("{},{}",x,y);
     println!("{}",colour);

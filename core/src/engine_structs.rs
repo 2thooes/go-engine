@@ -65,3 +65,13 @@ impl EngineStructs{
         self.board.push(Board {cells: vec![0; new_size * new_size] });
     }
 }
+
+impl EngineStructs{
+    pub fn clear(&mut self) {
+        let size = self.size;
+        self.board.clear();
+        self.board.push(Board{cells: vec![0; (size) * (size)]});
+        self.white_capture = 0;
+        self.black_capture = 0;
+    }
+}
