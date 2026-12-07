@@ -7,17 +7,25 @@ use burn::{
     tensor::Device,
 };
 use std::{thread, time::Duration};
-use crate::engine_structs::EngineStructs;
+use crate::engine_structs::{EngineStructs,Board};
+use crate::NetConfig;
+
 
 pub fn is_legal_move(obj: &EngineStructs, x: u8, y: u8) -> bool {
     let size = obj.size;
-    if x < 0 || x >= size as u8 || y < 0 || y >= size as u8 {
+
+    // Check if the coordinates are within bounds and the position is empty
+    if x >= size as u8 || y >= size as u8 {
         return false;
     }
     let last_idx = obj.board.len() - 1;
     if obj.get(last_idx, y as usize, x as usize) != 0 {
         return false;
     }
+    
+    // Chenk if we can put stone without suicide
+    
+
     true
 }
 
@@ -112,4 +120,268 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
     thread::sleep(Duration::from_secs(1));
     let tensor_data = TensorData::new(data, Shape::new([1, channels, size, size]));
     Tensor::<4>::from_data(tensor_data, &obj.device)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // ---------- хелперы ----------
+
+    fn parse_board(rows: &[&str]) -> Board {
+        let cells = rows
+            .iter()
+            .flat_map(|r| r.chars().filter(|c| !c.is_whitespace()))
+            .map(|ch| match ch {
+                '.' => 0u8,
+                'X' => 1,
+                'O' => 2,
+                other => panic!("unknown char in diagram: {other}"),
+            })
+            .collect();
+        Board { cells }
+    }
+
+    /// Последняя позиция в history текущая.
+    /// Очередь хода: len нечётна -> чёрные, чётна -> белые.
+    fn make_engine(history: &[&[&str]]) -> EngineStructs {
+        let size = history[0].len();
+        let board: Vec<Board> = history.iter().map(|h| parse_board(h)).collect();
+        for b in &board {
+            assert_eq!(b.cells.len(), size * size, "diagram must be square");
+        }
+        let device = Device::default();
+        let net = NetConfig::new()
+            .with_size(size)
+            .with_channels(1)
+            .with_in_channels(1)
+            .with_value_hidden(1)
+            .init(&device);
+        EngineStructs {
+            device,
+            net,
+            komi: 6.5,
+            size,
+            board,
+            white_capture: 0,
+            black_capture: 0,
+        }
+    }
+
+    /// Ходят чёрные.
+    fn black(rows: &[&str]) -> EngineStructs {
+        make_engine(&[rows])
+    }
+
+    /// Ходят белые: перед rows добавляется пустая доска, чтобы ко не мешало.
+    fn white(rows: &[&str]) -> EngineStructs {
+        let empty_row = ".".repeat(rows.len());
+        let empty: Vec<&str> = vec![empty_row.as_str(); rows.len()];
+        make_engine(&[&empty, rows])
+    }
+
+    const EMPTY5: [&str; 5] = [".....", ".....", ".....", ".....", "....."];
+
+    // ---------- границы ----------
+
+    #[test]
+    fn empty_board_all_points_legal() {
+        let e = black(&EMPTY5);
+        for y in 0..5u8 {
+            for x in 0..5u8 {
+                assert!(is_legal_move(&e, x, y), "({x},{y}) should be legal");
+            }
+        }
+    }
+
+    #[test]
+    fn out_of_bounds_is_illegal() {
+        let e = black(&EMPTY5);
+        assert!(!is_legal_move(&e, 5, 0));
+        assert!(!is_legal_move(&e, 0, 5));
+        assert!(!is_legal_move(&e, 5, 5));
+        assert!(!is_legal_move(&e, 255, 0));
+        assert!(!is_legal_move(&e, 0, 255));
+        assert!(!is_legal_move(&e, 255, 255));
+    }
+
+    #[test]
+    fn works_on_9x9_and_19x19() {
+        let rows9 = vec!["........."; 9];
+        let e = black(&rows9);
+        assert!(is_legal_move(&e, 8, 8));
+        assert!(!is_legal_move(&e, 9, 8));
+
+        let rows19 = vec!["..................."; 19];
+        let e = black(&rows19);
+        assert!(is_legal_move(&e, 18, 18));
+        assert!(!is_legal_move(&e, 19, 0));
+    }
+
+    #[test]
+    fn empty_history_is_illegal_without_panic() {
+        let mut e = black(&EMPTY5);
+        e.board.clear();
+        assert!(!is_legal_move(&e, 0, 0));
+    }
+
+    // ---------- занятость ----------
+
+    #[test]
+    fn occupied_points_are_illegal_for_both_colors() {
+        let rows = [".....", ".X...", "..O..", ".....", "....."];
+        let b = black(&rows);
+        let w = white(&rows);
+        for e in [&b, &w] {
+            assert!(!is_legal_move(e, 1, 1));
+            assert!(!is_legal_move(e, 2, 2));
+        }
+    }
+
+    #[test]
+    fn corners_occupied_detected() {
+        let e = black(&["X...O", ".....", ".....", ".....", "O...X"]);
+        assert!(!is_legal_move(&e, 0, 0));
+        assert!(!is_legal_move(&e, 4, 0));
+        assert!(!is_legal_move(&e, 0, 4));
+        assert!(!is_legal_move(&e, 4, 4));
+    }
+
+    #[test]
+    fn x_is_column_y_is_row() {
+        let e = black(&["...X.", ".....", ".....", ".....", "....."]);
+        assert!(!is_legal_move(&e, 3, 0));
+        assert!(is_legal_move(&e, 0, 3));
+    }
+
+    #[test]
+    fn uses_latest_position_not_first() {
+        let e = make_engine(&[
+            &[".....", ".X...", ".....", ".....", "....."],
+            &EMPTY5,
+        ]);
+        assert!(is_legal_move(&e, 1, 1));
+
+        let e = make_engine(&[
+            &EMPTY5,
+            &[".....", ".X...", ".....", ".....", "....."],
+        ]);
+        assert!(!is_legal_move(&e, 1, 1));
+    }
+
+    #[test]
+    fn function_does_not_mutate_state() {
+        let e = black(&[".O...", "O....", ".....", ".....", "....."]);
+        let before = e.board[0].cells.clone();
+        let _ = is_legal_move(&e, 0, 0);
+        let _ = is_legal_move(&e, 2, 2);
+        assert_eq!(e.board[0].cells, before);
+        assert_eq!(e.board.len(), 1);
+    }
+
+    // ---------- самоубийство ----------
+
+    #[test]
+    fn suicide_in_corner_is_illegal() {
+        let e = black(&[".O...", "O....", ".....", ".....", "....."]);
+        assert!(!is_legal_move(&e, 0, 0));
+    }
+
+    #[test]
+    fn suicide_on_edge_is_illegal() {
+        let e = black(&[".....", ".....", ".O...", "O.O..", ".O..."]);
+        assert!(!is_legal_move(&e, 1, 3));
+    }
+
+    #[test]
+    fn suicide_in_center_eye_is_illegal() {
+        let e = black(&[".....", "..O..", ".O.O.", "..O..", "....."]);
+        assert!(!is_legal_move(&e, 2, 2));
+    }
+
+    #[test]
+    fn filling_last_liberty_of_own_group_is_illegal() {
+        let e = black(&[".XO..", "XXO..", "OOO..", ".....", "....."]);
+        assert!(!is_legal_move(&e, 0, 0));
+    }
+
+    #[test]
+    fn joining_own_group_with_other_liberties_is_legal() {
+        let e = black(&[".X...", "XX...", ".....", ".....", "....."]);
+        assert!(is_legal_move(&e, 0, 0));
+    }
+
+    #[test]
+    fn point_is_suicide_for_one_color_but_legal_for_other() {
+        // (0,0) окружён чёрными: чёрным это соединение, белым самоубийство
+        let rows = [".X...", "X....", ".....", ".....", "....."];
+        assert!(is_legal_move(&black(&rows), 0, 0));
+        assert!(!is_legal_move(&white(&rows), 0, 0));
+    }
+
+    // ---------- захват ----------
+
+    #[test]
+    fn capturing_move_without_own_liberties_is_legal() {
+        // чёрный (0,0) сам без свобод, но забирает (1,0) и (0,1)
+        let e = black(&[".OX..", "OX...", "X....", ".....", "....."]);
+        assert!(is_legal_move(&e, 0, 0));
+    }
+
+    #[test]
+    fn capturing_group_by_filling_its_last_liberty_is_legal() {
+        // белая группа из трёх камней, единственная свобода (0,0)
+        let e = black(&[".OX..", "OOX..", "XXX..", ".....", "....."]);
+        assert!(is_legal_move(&e, 0, 0));
+    }
+
+    #[test]
+    fn same_point_is_capture_for_white_suicide_for_black() {
+        // чёрная группа с единственной свободой (0,0)
+        let rows = [".XO..", "XXO..", "OOO..", ".....", "....."];
+        assert!(!is_legal_move(&black(&rows), 0, 0));
+        assert!(is_legal_move(&white(&rows), 0, 0));
+    }
+
+    #[test]
+    fn not_a_capture_if_group_keeps_a_liberty() {
+        // белый (1,0) имеет ещё свободу (1,1): ход (0,0) остаётся самоубийством
+        let e = black(&[".O...", "O....", "X....", ".....", "....."]);
+        assert!(!is_legal_move(&e, 0, 0));
+    }
+
+    // ---------- ко ----------
+
+    const KO_BEFORE: [&str; 5] = [".XO..", "XO.O.", ".XO..", ".....", "....."];
+    const KO_AFTER: [&str; 5] = [".XO..", "X.XO.", ".XO..", ".....", "....."];
+
+    #[test]
+    fn ko_immediate_recapture_is_illegal() {
+        // чёрные взяли в (2,1); белые сразу берут обратно в (1,1) -> повтор позиции
+        let e = make_engine(&[&KO_BEFORE, &KO_AFTER]);
+        assert!(!is_legal_move(&e, 1, 1));
+    }
+
+    #[test]
+    fn ko_other_moves_remain_legal() {
+        let e = make_engine(&[&KO_BEFORE, &KO_AFTER]);
+        assert!(is_legal_move(&e, 4, 4));
+        assert!(is_legal_move(&e, 0, 0));
+    }
+
+    #[test]
+    fn ko_recapture_is_legal_after_ko_threat_exchange() {
+        // между взятиями были ходы в других местах -> позиция новая
+        let p2 = [".XO..", "X.XO.", ".XO..", ".....", "....O"];
+        let p3 = [".XO..", "X.XO.", ".XO..", ".....", "X...O"];
+        let e = make_engine(&[&KO_BEFORE, &KO_AFTER, &p2, &p3]);
+        assert!(is_legal_move(&e, 1, 1));
+    }
+
+    #[test]
+    fn same_shape_without_history_is_not_ko() {
+        // та же форма, но предыдущей позиции нет -> взятие допустимо
+        let e = white(&KO_AFTER);
+        assert!(is_legal_move(&e, 1, 1));
+    }
 }
