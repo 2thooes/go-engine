@@ -70,8 +70,6 @@ impl EngineStructs{
     }
 
     pub fn make_move(&mut self, x: u8, y: u8, colour: &str) {
-        println!("{},{}",x,y);
-        println!("{}",colour);
         let stone_value = if colour.to_lowercase() == "b" || colour.to_lowercase() == "black" { 1 } else { 2 };
         let last_index = self.board.len() - 1;
         let mut next_board = self.board[last_index].clone();

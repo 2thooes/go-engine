@@ -24,6 +24,12 @@ pub fn show_board(obj:&EngineStructs){
             print!(" {} ", cell_char);
         }
         print!("{:>2} ", size - y);
+        if size - y == 2 {
+            print!("\tWHITE (O) has captured {} stones", obj.white_capture);
+        } 
+        if size - y == 1 {
+            print!("\tBLACK (X) has captured {} stones", obj.black_capture);
+        }
         println!();
     }
     print!("   ");
