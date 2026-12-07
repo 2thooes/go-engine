@@ -42,7 +42,7 @@ pub fn play(obj: &mut EngineStructs, data:Vec<&str>){
         x_coord -= 1;
     }
     let y_coord = obj.size as u8 - coord_lower[1..].parse::<u8>().unwrap_or(0);
-    if is_legal_move(&obj, x_coord, y_coord) {
+    if is_legal_move(&obj, x_coord, y_coord, colour) {
         obj.make_move(x_coord, y_coord, colour);
         println!("= ");
     } else {

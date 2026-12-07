@@ -10,11 +10,11 @@ use std::{thread, time::Duration};
 use crate::net::Net;
 use crate::net_config::NetConfig;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq,Eq)]
 pub struct Board{
     pub cells: Vec<u8>,
 }
-
+#[derive(Clone)]
 pub struct EngineStructs{
     pub device: Device,
     pub net: Net,
@@ -75,6 +75,91 @@ impl EngineStructs{
         let mut next_board = self.board[last_index].clone();
         next_board.cells[y as usize * self.size + x as usize] = stone_value;
         self.board.push(next_board);
+        self.resolve_captures(colour);
+    }
+
+    pub fn resolve_captures(&mut self,colour:&str){
+        let mut enemy_kill = false;
+        let my_num = if colour.to_lowercase() == "b" || colour.to_lowercase() == "black" { 1 } else { 2 };
+        let last_idx = self.board.len() - 1;
+        let enemy_num = if colour.to_lowercase() == "b" || colour.to_lowercase() == "black" { 2 } else { 1 };
+        
+        let mut visited_stones = Vec::<(u8,u8)>::new();
+        for y in 0..self.size{
+            for x in 0..self.size{
+                if self.get(last_idx, y as usize, x as usize) == enemy_num{
+                    if !self.test_liberties(x as usize, y as usize, enemy_num, &mut visited_stones){
+                        enemy_kill = true;
+                        println!("мы когото ебнули");
+                        for i in &visited_stones{
+                            self.put(last_idx, i.1 as usize, i.0 as usize, 0);
+                            if enemy_num == 1{
+                                self.black_capture += 1;
+                            }else{
+                                self.white_capture += 1;
+                            }
+                        }
+                    }
+                    visited_stones.clear();
+                }
+            }
+        }
+        if !enemy_kill{
+            for y in 0..self.size{
+                for x in 0..self.size{
+                    if self.get(last_idx, y as usize, x as usize) == my_num{
+                        if !self.test_liberties(x as usize, y as usize, my_num, &mut visited_stones){
+                            println!("нас ебнули");
+                            for i in &visited_stones{
+                                self.put(last_idx, i.1 as usize, i.0 as usize, 0);
+                                if my_num == 1{
+                                    self.black_capture += 1;
+                                }else{
+                                    self.white_capture += 1;
+                                }
+                            }
+                        }
+                        visited_stones.clear();
+                    }
+                }
+            }
+        }
+        
+    }
+        
+    
+
+    fn test_liberties(&mut self, x: usize, y: usize, my_colour: u8, visited: &mut Vec<(u8, u8)>) -> bool{
+
+        if self.get(self.board.len()-1, y as usize, x as usize) == 0{
+            return true;
+        }
+
+        if self.get(self.board.len()-1, y as usize, x as usize) != my_colour{
+            return false;
+        }
+        visited.push((x as u8, y as u8));
+        let mut left_res:bool = false;
+        let mut right_res:bool = false;
+        let mut up_res:bool = false;
+        let mut down_res:bool = false;
+        
+        if my_colour == self.get(self.board.len()-1, y as usize, x as usize){
+            if y > 0 && !visited.contains(&(x as u8, y as u8-1)){
+                up_res = self.test_liberties(x as usize, y as usize-1, my_colour, visited);
+            }
+            if y < self.size-1 && !visited.contains(&(x as u8, y as u8+1)){
+                down_res = self.test_liberties(x as usize, y as usize+1, my_colour, visited);
+            }
+            if x > 0 && !visited.contains(&(x as u8-1, y as u8)){
+                left_res = self.test_liberties(x as usize-1, y as usize, my_colour, visited);
+            }
+            if x < self.size-1 && !visited.contains(&(x as u8+1, y as u8)){
+                right_res = self.test_liberties(x as usize+1, y as usize, my_colour, visited);
+            }
+
+        }
+        left_res || right_res || up_res || down_res
     }
 }
  
