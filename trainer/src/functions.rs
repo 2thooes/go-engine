@@ -43,9 +43,8 @@ pub fn data_train(obj: &mut EngineStructs){
                 .map(|(s, a, b)| (s.to_string(), a, b))
                 .collect();
             for i in moves{
-                obj.make_move(i.1, i.2, &i.0);
-                
                 data.push(get_net_input(obj));
+                obj.make_move(i.1, i.2, &i.0);
             }
         }
         _ => println!("Error"),

@@ -52,13 +52,14 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
         let len:usize = obj.last_ind();
         let mut black_stones: Vec<u8> = vec![0; size * size];
         let mut white_stones: Vec<u8> = vec![0; size * size];
+        let current_board_ind = if len >= i as usize { len - i as usize } else { 0 };
         for j in 0..size {
             for k in 0..size {
-                if obj.get(len, j, k) == 2{
+                if obj.get(current_board_ind, j, k) == 2{
                     white_stones[j * size + k] = 1;
                     black_stones[j * size + k] = 0;
                 }
-                else if obj.get(len, j, k) == 1{
+                else if obj.get(current_board_ind, j, k) == 1{
                     white_stones[j * size + k] = 0;
                     black_stones[j * size + k] = 1;
                 }
@@ -68,7 +69,7 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
                 }
             }
         }
-        if len % 2 == 1{
+        if len % 2 == 0{
             data.extend(white_stones.iter().map(|&v| v as f32));
             data.extend(black_stones.iter().map(|&v| v as f32));
         }
@@ -83,7 +84,7 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
     //10th plane for my colour, 1 for black, 0 for white
     let mut color_plane = vec![];
     let len:u16 = obj.board.len() as u16;
-    if len % 2 == 1{
+    if len % 2 == 0{
         color_plane = vec![1.0; size * size];
     }
     else{
@@ -91,7 +92,7 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
     }
     data.append(&mut color_plane);
     //11th plane for legal moves, 1 for legal, 0 for illegal
-    let my_colour = if len % 2 == 1 { "b" } else { "w" };
+    let my_colour = if len % 2 == 0 { "b" } else { "w" };
     for y in 0..size as u8 {
         for x in 0..size as u8 {
             if is_legal_move(obj, x, y, my_colour) {
@@ -120,6 +121,7 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
     }
 
     data.append(&mut last_enemy_move);
+    println!("input tensor data:");
     for i in 0..channels as u16 {
         for j in 0..size {
             for k in 0..size {
@@ -295,16 +297,16 @@ mod tests {
     }
 
     #[test]
-fn uses_latest_position_not_first() {
-    // в первой позиции (1,1) занято белым, в последней свободно
-    let first = [".....", ".O...", ".....", ".....", "....."];
-    let e = make_engine(&[&first, &EMPTY5]);
-    assert!(legal(&e, 1, 1, B));
+    fn uses_latest_position_not_first() {
+        // в первой позиции (1,1) занято белым, в последней свободно
+        let first = [".....", ".O...", ".....", ".....", "....."];
+        let e = make_engine(&[&first, &EMPTY5]);
+        assert!(legal(&e, 1, 1, B));
 
-    // наоборот: в последней занято
-    let e = make_engine(&[&EMPTY5, &first]);
-    assert!(!legal(&e, 1, 1, B));
-}
+        // наоборот: в последней занято
+        let e = make_engine(&[&EMPTY5, &first]);
+        assert!(!legal(&e, 1, 1, B));
+    }
 
     #[test]
     fn function_does_not_mutate_state() {
