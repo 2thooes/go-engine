@@ -42,7 +42,7 @@ pub fn is_legal_move(obj: &EngineStructs, x: u8, y: u8, colour: &str) -> bool {
     true
 }
 
-pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
+pub fn get_net_input(obj: & EngineStructs) -> Vec<f32> {
     let channels: usize = 12;
     let size: usize = obj.size;
     let mut data: Vec<f32> = Vec::with_capacity(channels * size * size);
@@ -84,7 +84,7 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
     //10th plane for my colour, 1 for black, 0 for white
     let mut color_plane = vec![];
     let len:u16 = obj.board.len() as u16;
-    if len % 2 == 0{
+    if len % 2 == 1{
         color_plane = vec![1.0; size * size];
     }
     else{
@@ -92,7 +92,7 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
     }
     data.append(&mut color_plane);
     //11th plane for legal moves, 1 for legal, 0 for illegal
-    let my_colour = if len % 2 == 0 { "b" } else { "w" };
+    let my_colour = if len % 2 == 1 { "b" } else { "w" };
     for y in 0..size as u8 {
         for x in 0..size as u8 {
             if is_legal_move(obj, x, y, my_colour) {
@@ -121,7 +121,7 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
     }
 
     data.append(&mut last_enemy_move);
-    println!("input tensor data:");
+    /*println!("input tensor data:");
     for i in 0..channels as u16 {
         for j in 0..size {
             for k in 0..size {
@@ -131,10 +131,22 @@ pub fn get_net_input(obj: & EngineStructs) -> Tensor<4> {
         }
         println!("");
         println!("");
+    }*/
+    data
+}
+
+pub fn get_policy_output(x:u8,y:u8,size:usize) -> usize{
+    if x == 99 && y == 99 {
+        return size * size;
     }
-    thread::sleep(Duration::from_secs(1));
-    let tensor_data = TensorData::new(data, Shape::new([1, channels, size, size]));
-    Tensor::<4>::from_data(tensor_data, &obj.device)
+    (y as usize) * size + (x as usize)
+}
+
+pub fn get_value_output(is_black_won:bool, obj: &EngineStructs) -> f32{
+    if (obj.board.len() % 2) as u8 == !is_black_won as u8{
+        return 1 as f32;
+    }
+    -1 as f32
 }
 
 #[cfg(test)]
@@ -314,10 +326,10 @@ mod tests {
         let before = e.board[0].cells.clone();
         let _ = legal(&e, 0, 0, B);
         let _ = legal(&e, 2, 2, W);
-        assert_eq!(e.board[0].cells, before);
-        assert_eq!(e.last_ind(), 1);
-        assert_eq!(e.black_capture, 0);
-        assert_eq!(e.white_capture, 0);
+        assert_eq!(e.board[0].cells, before, "cells changed");
+        assert_eq!(e.board.len(), 1, "history length changed");
+        assert_eq!(e.black_capture, 0, "black_capture changed");
+        assert_eq!(e.white_capture, 0, "white_capture changed");
     }
 
     // ---------- самоубийство ----------

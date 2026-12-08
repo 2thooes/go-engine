@@ -94,7 +94,7 @@ impl EngineStructs{
                 if self.get(last_idx, y as usize, x as usize) == enemy_num{
                     if !self.test_liberties(x as usize, y as usize, enemy_num, &mut visited_stones){
                         enemy_kill = true;
-                        println!("мы когото ебнули");
+                        //println!("мы когото ебнули");
                         for i in &visited_stones{
                             self.put(last_idx, i.1 as usize, i.0 as usize, 0);
                             if enemy_num == 1{
@@ -113,7 +113,8 @@ impl EngineStructs{
                 for x in 0..self.size{
                     if self.get(last_idx, y as usize, x as usize) == my_num{
                         if !self.test_liberties(x as usize, y as usize, my_num, &mut visited_stones){
-                            println!("нас ебнули");
+                            
+                            //println!("нас ебнули");
                             for i in &visited_stones{
                                 self.put(last_idx, i.1 as usize, i.0 as usize, 0);
                                 if my_num == 1{
@@ -130,8 +131,6 @@ impl EngineStructs{
         }
         
     }
-        
-    
 
     fn test_liberties(&mut self, x: usize, y: usize, my_colour: u8, visited: &mut Vec<(u8, u8)>) -> bool{
 
