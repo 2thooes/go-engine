@@ -10,24 +10,10 @@ use std::path::PathBuf;
 use sgf_parse::go::{parse, Move, Prop};
 use std::{error::Error, fs};
 
-use crate::functions::{self, game_data_from_sgf, load_weight, save_weight};
+use crate::functions::{self, game_data_from_sgf, load_weight, save_weight, count_files_in_dir};
 use crate::samples::{Sample,Samples};
 
-//counts amount of the files
-fn count_files_in_dir(dir_name: &str,size:usize) -> u32{
-    let mut files_amount = 0;
-    if let Ok(entries) = fs::read_dir(format!("{}/{}x{}",dir_name,size,size)) {
-        for entry in entries.flatten() {
-            if let Ok(file_type) = entry.file_type() {
-                if file_type.is_file() {
-                    let file_path = entry.path();
-                    files_amount += 1;
-                }
-            }
-        }
-    }
-    files_amount
-}
+
 
 pub fn data_train(obj: &mut EngineStructs){
     let device = Device::default();

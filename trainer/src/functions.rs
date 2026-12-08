@@ -31,7 +31,21 @@ pub fn load_weight(obj: &mut EngineStructs){
     obj.net.load_from(&mut store).expect("cannot load from BurnpackStore");
 }
 
-
+//counts amount of the files
+pub fn count_files_in_dir(dir_name: &str,size:usize) -> u32{
+    let mut files_amount = 0;
+    if let Ok(entries) = fs::read_dir(format!("{}/{}x{}",dir_name,size,size)) {
+        for entry in entries.flatten() {
+            if let Ok(file_type) = entry.file_type() {
+                if file_type.is_file() {
+                    let file_path = entry.path();
+                    files_amount += 1;
+                }
+            }
+        }
+    }
+    files_amount
+}
 
 pub fn game_data_from_sgf(obj: &EngineStructs,is_black_won: &mut bool, id: u32) -> Result<Vec<(String,u8,u8)>, Box<dyn Error>> {
     let text = fs::read_to_string(format!("training_data/{}x{}/{}.sgf",obj.size,obj.size,id))?;

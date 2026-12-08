@@ -9,19 +9,10 @@ use burn_store::{BurnpackStore, ModuleSnapshot};
 use std::path::PathBuf;
 use sgf_parse::go::{parse, Move, Prop};
 use std::{error::Error, fs};
+use crate::functions::{count_files_in_dir};
 
 pub fn test(obj: &mut EngineStructs){
-    let mut files_amount = 0;
-    if let Ok(entries) = fs::read_dir(format!("testing_data/{}x{}",obj.size,obj.size)) {
-        for entry in entries.flatten() {
-            if let Ok(file_type) = entry.file_type() {
-                if file_type.is_file() {
-                    let file_path = entry.path();
-                    files_amount += 1;
-                }
-            }
-        }
-    }
+    let files_amount = count_files_in_dir("testing_data",obj.size);
 
     println!("{}",files_amount);
 
