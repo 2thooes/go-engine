@@ -13,19 +13,10 @@ use std::{error::Error, fs};
 use crate::functions::{self, game_data_from_sgf, load_weight, save_weight};
 use crate::samples::{Sample,Samples};
 
-pub fn data_train(obj: &mut EngineStructs){
-    let device = Device::default();
-    let file_path = PathBuf::from(format!("weights/net_{}x{}.bpk", obj.size, obj.size));
-    println!("{}",file_path.display());
-    if file_path.is_file() {//if file exists, we will download the weights to our model
-        functions::load_weight(obj);
-    } else { //if file does not exists, we will create it and save the weights
-        functions::save_weight(obj);
-    }
-
-    //counts amount of the files
+//counts amount of the files
+fn count_files_in_dir(dir_name: &str,size:usize) -> u32{
     let mut files_amount = 0;
-    if let Ok(entries) = fs::read_dir(format!("training_data/{}x{}",obj.size,obj.size)) {
+    if let Ok(entries) = fs::read_dir(format!("{}/{}x{}",dir_name,size,size)) {
         for entry in entries.flatten() {
             if let Ok(file_type) = entry.file_type() {
                 if file_type.is_file() {
@@ -35,6 +26,21 @@ pub fn data_train(obj: &mut EngineStructs){
             }
         }
     }
+    files_amount
+}
+
+pub fn data_train(obj: &mut EngineStructs){
+    let device = Device::default();
+    let file_path = PathBuf::from(format!("weights/net_{}x{}.bpk", obj.size, obj.size));
+    //println!("{}",file_path.display());
+    if file_path.is_file() {//if file exists, we will download the weights to our model
+        functions::load_weight(obj);
+    } else { //if file does not exists, we will create it and save the weights
+        functions::save_weight(obj);
+    }
+
+    
+    let files_amount = count_files_in_dir("training_data",obj.size);
 
     let mut samples: Samples = Default::default();
     for file_ind in 1..=files_amount{
