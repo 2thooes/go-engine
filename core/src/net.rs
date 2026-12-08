@@ -30,9 +30,9 @@ pub struct Net {
 
 impl Net {
     /// x: [batch, in_channels, size, size] -> logits: [batch, size*size + 1]
-    pub fn forward(&self, x: Tensor<4>) -> (Tensor<2>, Tensor<2>) {
+    pub fn forward(&self, x: &Tensor<4>) -> (Tensor<2>, Tensor<2>) {
         let [batch, _, _, _] = x.dims();
-        let x = self.act.forward(self.conv1.forward(x));
+        let x = self.act.forward(self.conv1.forward(x.clone()));
         let x = self.act.forward(self.conv2.forward(x));
         let x = self.act.forward(self.conv3.forward(x));
         let x = self.act.forward(self.conv4.forward(x));
@@ -58,22 +58,16 @@ impl Net {
     }
 
 
-pub fn learn(
-    self,
-    optim: &mut ModuleOptimizer,
-    lr: f64,
-    value_weight: f32,
-    policy_loss: Tensor<1>,
-    value_loss: Tensor<1>,
-) -> (Self, f32, f32) {
-    // Берём скаляры лоссов для лога до вызова backward()
-    let p: f32 = policy_loss.clone().into_scalar::<f32>().elem();
-    let v: f32 = value_loss.clone().into_scalar::<f32>().elem();
+    pub fn learn(self,optim: &mut ModuleOptimizer,lr: f64,value_weight: f32,policy_loss: Tensor<1>,value_loss: Tensor<1>) -> (Self, f32, f32) {
+        // Берём скаляры лоссов для лога до вызова backward()
+        let p: f32 = policy_loss.clone().into_scalar::<f32>().elem();
+        let v: f32 = value_loss.clone().into_scalar::<f32>().elem();
 
-    let loss = policy_loss + value_loss * value_weight;
-    let grads = GradientsParams::from_grads(loss.backward(), &self);
-    let net = optim.step(lr, self, grads);
+        let loss = policy_loss + value_loss * value_weight;
+        let grads = GradientsParams::from_grads(loss.backward(), &self);
+        let net = optim.step(lr, self, grads);
 
-    (net, p, v)
-}
+        
+        (net, p, v)
+    }
 }

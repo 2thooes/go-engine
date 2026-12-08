@@ -13,11 +13,8 @@ use crate::functions::{self, game_data_from_sgf, load_weight, save_weight, count
 use crate::samples::{Sample,Samples};
 
 pub fn data_train(obj: &mut EngineStructs){
-    //let device = Device::default();
-    let mut optim = AdamConfig::new().init(); // API?
-    
+    let mut optim = AdamConfig::new().init();
     let file_path = PathBuf::from(format!("weights/net_{}x{}.bpk", obj.size, obj.size));
-    //println!("{}",file_path.display());
     if file_path.is_file() {//if file exists, we will download the weights to our model
         functions::load_weight(obj);
     } else { //if file does not exists, we will create it and save the weights
@@ -67,32 +64,14 @@ pub fn data_train(obj: &mut EngineStructs){
         if file_ind % 10 == 0 {
             while samples.len() >= 128 {
                 println!("Games data collected, learning time");
-                //println!("{}",samples.len());
                 let first: Vec<_> = samples.array.drain(0..128).collect();
-                /*
-                //println!("{}",samples.len());
-
-                
-                let policy_tensor = samples.get_policy_tensor(&first,obj.size,&obj.device);
-                let value_tensor = samples.get_value_tensor(&first,&obj.device);
-                println!("policy expected:{}",policy_tensor);
-
-                
-
-                println!("policy real result:{}",a);
-
-                
-                */
-                // sanity-check: 200 шагов на одном и том же батче из 128 примеров
-                
 
                 for step in 0..200 {
                     
                     let input_tensor = samples.get_input_tensor(&first,obj.size,&obj.device);
                     let a:Tensor<2>;
                     let b:Tensor<2>;
-                    let input_tensor = input_tensor.autodiff().require_grad();
-                    (a,b) = net.forward(input_tensor);
+                    (a,b) = net.forward(&input_tensor);
 
                     let pt = samples.get_policy_tensor(&first, obj.size, &obj.device);
                     let vt = samples.get_value_tensor(&first, &obj.device);
@@ -101,7 +80,6 @@ pub fn data_train(obj: &mut EngineStructs){
                     let value_error: Tensor<1>;
 
                     (policy_error, value_error) = net.measure_error(&a,&b,&pt,&vt);
-
                     let (n, p, v) = net.learn(&mut optim, 1e-3, 1.0,policy_error,value_error);
                     net = n;
                     if step % 20 == 0 {
@@ -109,6 +87,7 @@ pub fn data_train(obj: &mut EngineStructs){
                     }
                 }
                 obj.net = net.clone();  
+                save_weight(obj);
             }
             println!("ostatok:{}",samples.len());
         }

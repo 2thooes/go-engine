@@ -39,8 +39,10 @@ fn match_cmd(arguments: (String,String), obj: &mut EngineStructs){
 }
 
 fn main()-> Result<(), Box<dyn std::error::Error>> {
-    let device = Device::default();
     let mut obj = EngineStructs::default();
+    let train_device = obj.device.clone().autodiff();
+
+    obj.device = train_device;
 
     loop {
         let command = cmd::command_line_input();
@@ -54,12 +56,5 @@ fn main()-> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
-    /*let x: Tensor<4> = Tensor::random([1, 1, 9, 9], Distribution::Default, &device);
-    let logits: Tensor<2> = net.forward(x);
-    println!("logits shape: {:?}", logits.dims());
-
-    let mut store = BurnpackStore::from_file(format!("weights/net_{}x{}.bpk",size,size));
-    let res = net.clone().save_into(&mut store)?;
-    */
     Ok(())
 }
