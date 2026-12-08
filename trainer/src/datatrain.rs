@@ -59,12 +59,20 @@ pub fn data_train(obj: &mut EngineStructs){
                     samples.put(sample);
 
                     obj.make_move(i.1, i.2, &i.0);
-                    if file_ind % 10 == 0 {
-                        println!("Games data collected, learning time");
-                    }
+                    
                 }
             }
             _ => println!("Error"),
+        }
+        if file_ind % 10 == 0 {
+            println!("Games data collected, learning time");
+            let first = &samples.array[..128.min(samples.len())];
+            let input_tensor = samples.get_input_tensor(first,obj.size,&obj.device);
+            let policy_tensor = samples.get_policy_tensor(first,obj.size,&obj.device);
+            let value_tensor = samples.get_value_tensor(first,&obj.device);
+            println!("{}",input_tensor);
+            println!("{}",policy_tensor);
+            println!("{}",value_tensor);
         }
     }
 }
