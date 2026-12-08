@@ -5,6 +5,6 @@ edition.workspace = true
 
 [dependencies]
 go_core = { path = "../core" }
-burn = { workspace = true, features = ["flex","optim","std"] }
+burn = { workspace = true, features = ["flex","optim","std","autodiff"] }
 burn-store = { workspace = true, features = ["std"] }
 sgf-parse = "4"
