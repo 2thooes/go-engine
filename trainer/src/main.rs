@@ -6,6 +6,7 @@ use go_core::{NetConfig,Net,EngineStructs};
 
 mod cmd;
 mod functions;
+mod test;
 
 fn match_cmd(arguments: (String,String), obj: &mut EngineStructs){
     match arguments.0.as_str(){
@@ -20,13 +21,16 @@ fn match_cmd(arguments: (String,String), obj: &mut EngineStructs){
             }
         }
         "datatrain" => {
-            let size: u64 = arguments.1.trim().parse().expect("expected a valid usize");
+            //let size: u64 = arguments.1.trim().parse().expect("expected a valid usize");
             functions::data_train(obj);
         },
         "selftrain" => {
-            let size: u64 = arguments.1.trim().parse().expect("expected a valid usize");
+            //let size: u64 = arguments.1.trim().parse().expect("expected a valid usize");
             functions::self_train(obj);
         },
+        "test" => {
+            test::test(obj);
+        }
         _ => println!("err"),
     }
 }

@@ -24,38 +24,44 @@ pub fn new_board(size: usize, device: Device) -> Net{
     net
 }
 
+fn save_weight(obj: &mut EngineStructs){
+    let mut store = BurnpackStore::from_file(format!("weights/net_{}x{}.bpk",obj.size,obj.size));
+    obj.net.clone().save_into(&mut store);
+}
+
+fn load_weight(obj: &mut EngineStructs){
+    let mut store = BurnpackStore::from_file(format!("weights/net_{}x{}.bpk",obj.size,obj.size));
+    obj.net = new_board(obj.size as usize, obj.device.clone());
+    obj.net.load_from(&mut store).expect("не удалось загрузить из BurnpackStore");
+}
+
 pub fn data_train(obj: &mut EngineStructs){
     let device = Device::default();
     let file_path = PathBuf::from(format!("weights/net_{}x{}.bpk", obj.size, obj.size));
     println!("{}",file_path.display());
     if file_path.is_file() {//if file exists, we will download the weights to our model
-        let mut store = BurnpackStore::from_file(format!("weights/net_{}x{}.bpk",obj.size,obj.size));
-        obj.net = new_board(obj.size as usize, obj.device.clone());
-        obj.net.load_from(&mut store).expect("не удалось загрузить из BurnpackStore");
+        load_weight(obj);
     } else { //if file does not exists, we will create it and save the weights
-        let mut store = BurnpackStore::from_file(format!("weights/net_{}x{}.bpk",obj.size,obj.size));
-        obj.net.clone().save_into(&mut store);
+        save_weight(obj);
     }
 
+    //counts amount of the files
     let mut files_amount = 0;
-
     if let Ok(entries) = fs::read_dir(format!("training_data/{}x{}",obj.size,obj.size)) {
-    for entry in entries.flatten() {
-        if let Ok(file_type) = entry.file_type() {
-            if file_type.is_file() {
-                let file_path = entry.path();
-                files_amount += 1;
+        for entry in entries.flatten() {
+            if let Ok(file_type) = entry.file_type() {
+                if file_type.is_file() {
+                    let file_path = entry.path();
+                    files_amount += 1;
+                }
             }
         }
     }
-}
-
-    println!("{}",files_amount);
 
     let mut samples: Vec<Sample> = Vec::new();
-    let mut is_black_won = true; 
-    for i in 1..=files_amount{
-        let turns = game_data_from_sgf(obj,&mut is_black_won,i);
+    for file_ind in 1..=files_amount{
+        let mut is_black_won = true; 
+        let turns = game_data_from_sgf(obj,&mut is_black_won,file_ind);
 
         if(is_black_won){
             println!("black won");
@@ -66,7 +72,6 @@ pub fn data_train(obj: &mut EngineStructs){
         
         match turns{
             Ok(res) => {
-                //println!("{:?}",res);
                 let moves: Vec<(String, u8, u8)> = res
                     .into_iter()
                     .map(|(s, a, b)| (s.to_string(), a, b))
@@ -84,6 +89,9 @@ pub fn data_train(obj: &mut EngineStructs){
                     samples.push(sample);
 
                     obj.make_move(i.1, i.2, &i.0);
+                    if file_ind % 10 == 0 {
+                        println!("Games data collected, learning time");
+                    }
                 }
             }
             _ => println!("Error"),
