@@ -5,6 +5,7 @@ use burn::{
     },
     prelude::*,
     tensor::Device,
+    tensor::activation,
 };
 use std::{thread, time::Duration};
 
@@ -40,5 +41,17 @@ impl Net {
         let value = self.tanh.forward(self.value_fc2.forward(v));
 
         (policy_logits, value)
+    }
+
+    pub fn measure_error(&self,input_policy: Tensor<2>,input_value: Tensor<2>,target_policy: Tensor<2>,target_value: Tensor<2>){
+        // 1. Policy cross-entropy: -sum(target * log_softmax(logits))
+        let log_probs = activation::log_softmax(input_policy, 1);
+        let policy_loss = -(target_policy * log_probs).sum_dim(1).mean();
+
+        // 2. Value MSE: mean((pred - target)^2)
+        let diff = input_value - target_value;
+        let value_loss = (diff.clone() * diff).mean();
+
+        println!("Policy lost {} Value lost {}",policy_loss,value_loss);
     }
 }

@@ -1,18 +1,15 @@
 use burn::{
-    //prelude::*,
-    tensor::{Device, /*Distribution*/},
+    tensor::{Device},
     prelude::*,
 };
 use go_core::{NetConfig,Net,EngineStructs,tensor_prep::{get_net_input,get_policy_output,get_value_output}};
 //use std::path::Path;
-use burn_store::{BurnpackStore, ModuleSnapshot};
+use burn_store::{BurnpackStore};
 use std::path::PathBuf;
 use sgf_parse::go::{parse, Move, Prop};
-use std::{error::Error, fs};
 
 use crate::functions::{self, game_data_from_sgf, load_weight, save_weight, count_files_in_dir};
 use crate::samples::{Sample,Samples};
-
 
 
 pub fn data_train(obj: &mut EngineStructs){
@@ -30,10 +27,11 @@ pub fn data_train(obj: &mut EngineStructs){
 
     let mut samples: Samples = Default::default();
     for file_ind in 1..=files_amount{
+        obj.clear();
         let mut is_black_won = true; 
         let turns = game_data_from_sgf(obj,&mut is_black_won,file_ind);
 
-        if(is_black_won){
+        if is_black_won{
             println!("black won");
         }
         else{
@@ -65,14 +63,27 @@ pub fn data_train(obj: &mut EngineStructs){
             _ => println!("Error"),
         }
         if file_ind % 10 == 0 {
-            println!("Games data collected, learning time");
-            let first = &samples.array[..128.min(samples.len())];
-            let input_tensor = samples.get_input_tensor(first,obj.size,&obj.device);
-            let policy_tensor = samples.get_policy_tensor(first,obj.size,&obj.device);
-            let value_tensor = samples.get_value_tensor(first,&obj.device);
-            println!("{}",input_tensor);
-            println!("{}",policy_tensor);
-            println!("{}",value_tensor);
+            while samples.len() >= 128 {
+                println!("Games data collected, learning time");
+                println!("{}",samples.len());
+                //let first = &samples.array[..128.min(samples.len())];
+                let first: Vec<_> = samples.array.drain(0..128).collect();
+                println!("{}",samples.len());
+                let input_tensor = samples.get_input_tensor(&first,obj.size,&obj.device);
+                let policy_tensor = samples.get_policy_tensor(&first,obj.size,&obj.device);
+                let value_tensor = samples.get_value_tensor(&first,&obj.device);
+                println!("policy expected:{}",policy_tensor);
+
+                let a:Tensor<2>;
+                let b:Tensor<2>;
+
+                (a,b) = obj.net.forward(input_tensor);
+
+                println!("policy real result:{}",a);
+
+                obj.net.measure_error(a,b,policy_tensor,value_tensor);
+            }
+            println!("ostatok:{}",samples.len());
         }
     }
 }

@@ -5,7 +5,7 @@ use burn::{
 };
 use go_core::{NetConfig,Net,EngineStructs,tensor_prep::{get_net_input,get_policy_output,get_value_output}};
 //use std::path::Path;
-use burn_store::{BurnpackStore, ModuleSnapshot};
+use burn_store::{BurnpackStore};
 use std::path::PathBuf;
 use sgf_parse::go::{parse, Move, Prop};
 use std::{error::Error, fs};
@@ -59,15 +59,14 @@ impl Samples{
         )
     }
 
-    pub fn get_policy_tensor(&self,batch: &[Sample], size: usize, device: &Device) -> Tensor<1, Int> {
-        let data: Vec<i64> = batch
-            .iter()
-            .map(|s| {
-                assert!(s.policy <= size * size, "policy index {} out of range", s.policy);
-                s.policy as i64
-            })
-            .collect();
-        Tensor::<1, Int>::from_data(TensorData::new(data, [batch.len()]), device)
+    pub fn get_policy_tensor(&self, batch: &[Sample], size: usize, device: &Device) -> Tensor<2> {
+        let n = size * size + 1; // 82 на 9x9, последний индекс это пас
+        let mut data = vec![0.0f32; batch.len() * n];
+        for (i, s) in batch.iter().enumerate() {
+            assert!(s.policy < n, "policy index {} out of range", s.policy);
+            data[i * n + s.policy] = 1.0;
+        }
+        Tensor::<2>::from_data(TensorData::new(data, [batch.len(), n]), device)
     }
 
     pub fn get_value_tensor(&self,batch: &[Sample], device: &Device) -> Tensor<2> {

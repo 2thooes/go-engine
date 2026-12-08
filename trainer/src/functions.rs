@@ -10,7 +10,6 @@ use std::path::PathBuf;
 use sgf_parse::go::{parse, Move, Prop};
 use std::{error::Error, fs};
 
-
 pub fn new_board(size: usize, device: Device) -> Net{
     let net = NetConfig::new()
         .with_size(size)
@@ -22,7 +21,7 @@ pub fn new_board(size: usize, device: Device) -> Net{
 
 pub fn save_weight(obj: &mut EngineStructs){
     let mut store = BurnpackStore::from_file(format!("weights/net_{}x{}.bpk",obj.size,obj.size));
-    obj.net.clone().save_into(&mut store);
+    let _ = obj.net.clone().save_into(&mut store);
 }
 
 pub fn load_weight(obj: &mut EngineStructs){
@@ -79,3 +78,4 @@ pub fn game_data_from_sgf(obj: &EngineStructs,is_black_won: &mut bool, id: u32) 
     *is_black_won = result.ok_or_else(|| format!("sgf {id}: no winner in RE"))?;
     Ok(moves)
 }
+

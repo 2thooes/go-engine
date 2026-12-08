@@ -567,8 +567,10 @@ dependencies = [
  "burn-core",
  "burn-linalg",
  "burn-nn",
+ "burn-optim",
  "burn-signal",
  "burn-std",
+ "burn-store",
  "burn-vision",
 ]
 
@@ -798,6 +800,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a4e7494d1142d945c9f1bd88b9aa68e4af7b190482e8cff47011d338057d857b"
 dependencies = [
  "burn-core",
+ "burn-fusion",
  "burn-std",
  "num-traits",
 ]
@@ -834,6 +837,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "burn-optim"
+version = "0.22.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3ae93fbc40f7cd0aab5deb1c94906a1bd40729ea6df9f3bcce586b1047a13b9c"
+dependencies = [
+ "burn-core",
+ "burn-derive",
+ "burn-pack",
+ "derive-new",
+ "hashbrown 0.16.1",
+ "log",
+ "num-traits",
+ "serde",
+]
+
+[[package]]
 name = "burn-pack"
 version = "0.22.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -862,8 +881,10 @@ version = "0.22.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3afcc7d0f8654ccf9529c9e93f21383b8828d4c784c0429966d2026698f72451"
 dependencies = [
+ "burn-autodiff",
  "burn-core",
  "burn-flex",
+ "burn-fusion",
  "burn-std",
 ]
 
