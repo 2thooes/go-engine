@@ -24,4 +24,9 @@ pub fn test(obj: &mut EngineStructs){
     }
 
     println!("{}",files_amount);
+
+    //let mut samples: Vec<Sample> = Vec::new();
+    //for file_ind in 1..=files_amount{
+        
+    //}
 }
