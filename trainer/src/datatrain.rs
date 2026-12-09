@@ -4,12 +4,10 @@ use burn::{
 };
 use go_core::{NetConfig,Net,EngineStructs,tensor_prep::{get_net_input,get_policy_output,get_value_output}};
 //use std::path::Path;
-use burn_store::{BurnpackStore};
-use burn::optim::{GradientsParams, ModuleOptimizer, Optimizer,AdamConfig};
+use burn::optim::AdamConfig;
 use std::path::PathBuf;
-use sgf_parse::go::{parse, Move, Prop};
 
-use crate::functions::{self, game_data_from_sgf, load_weight, save_weight, count_files_in_dir};
+use crate::functions::{self, game_data_from_sgf, save_weight, count_files_in_dir};
 use crate::samples::{Sample,Samples};
 
 pub fn data_train(obj: &mut EngineStructs,epoch: u64){
