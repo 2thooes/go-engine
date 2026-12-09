@@ -3,6 +3,7 @@ use burn::{
     prelude::*,
 };
 use go_core::{NetConfig,Net,EngineStructs};
+use std::path::PathBuf;
 
 mod cmd;
 mod functions;
@@ -11,6 +12,15 @@ mod datatrain;
 mod selftrain;
 mod samples;
 
+fn weights(obj: &mut EngineStructs){
+    let file_path = PathBuf::from(format!("weights/net_{}x{}.bpk", obj.size, obj.size));
+    if file_path.is_file() {//if file exists, we will download the weights to our model
+        functions::load_weight(obj);
+    } else { //if file does not exists, we will create it and save the weights
+        functions::save_weight(obj);
+    }
+}
+
 fn match_cmd(arguments: (String,String), obj: &mut EngineStructs){
     match arguments.0.as_str(){
         "boardsize" => {
@@ -18,6 +28,7 @@ fn match_cmd(arguments: (String,String), obj: &mut EngineStructs){
             if size == 9 || size == 13 || size == 19{
                 obj.net = functions::new_board(size,obj.device.clone());
                 obj.change_size(size);
+                weights(obj);
             } 
             else{
                 println!("\"boardsize\" cannot be called with argument {}",arguments.1);
@@ -46,7 +57,7 @@ fn match_cmd(arguments: (String,String), obj: &mut EngineStructs){
 fn main()-> Result<(), Box<dyn std::error::Error>> {
     let mut obj = EngineStructs::default();
     let train_device = obj.device.clone().autodiff();
-
+    weights(&mut obj);
     obj.device = train_device;
 
     loop {
