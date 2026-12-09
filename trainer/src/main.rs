@@ -24,8 +24,13 @@ fn match_cmd(arguments: (String,String), obj: &mut EngineStructs){
             }
         }
         "datatrain" => {
-            //let size: u64 = arguments.1.trim().parse().expect("expected a valid usize");
-            datatrain::data_train(obj);
+            let epoch: u64 = arguments.1.trim().parse().expect("expected a valid usize");
+            if (epoch > 0 && epoch < 1000){
+                datatrain::data_train(obj,epoch);
+            }
+            else{
+                println!("\"data_train\" cannot be called with argument {}",arguments.1);
+            }
         },
         "selftrain" => {
             //let size: u64 = arguments.1.trim().parse().expect("expected a valid usize");

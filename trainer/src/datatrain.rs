@@ -12,7 +12,7 @@ use sgf_parse::go::{parse, Move, Prop};
 use crate::functions::{self, game_data_from_sgf, load_weight, save_weight, count_files_in_dir};
 use crate::samples::{Sample,Samples};
 
-pub fn data_train(obj: &mut EngineStructs){
+pub fn data_train(obj: &mut EngineStructs,epoch: u64){
     let mut optim = AdamConfig::new().init();
     let file_path = PathBuf::from(format!("weights/net_{}x{}.bpk", obj.size, obj.size));
     if file_path.is_file() {//if file exists, we will download the weights to our model
@@ -28,15 +28,7 @@ pub fn data_train(obj: &mut EngineStructs){
     for file_ind in 1..=files_amount{
         obj.clear();
         let mut is_black_won = true; 
-        let turns = game_data_from_sgf(obj,&mut is_black_won,file_ind);
-
-        if is_black_won{
-            println!("black won");
-        }
-        else{
-            println!("white won");
-        }
-        
+        let turns = game_data_from_sgf(obj,&mut is_black_won,file_ind,"training_data");
         match turns{
             Ok(res) => {
                 let moves: Vec<(String, u8, u8)> = res
@@ -66,7 +58,7 @@ pub fn data_train(obj: &mut EngineStructs){
                 println!("Games data collected, learning time");
                 let first: Vec<_> = samples.array.drain(0..128).collect();
 
-                for step in 0..200 {
+                for step in 0..epoch {
                     
                     let input_tensor = samples.get_input_tensor(&first,obj.size,&obj.device);
                     let a:Tensor<2>;
@@ -82,13 +74,11 @@ pub fn data_train(obj: &mut EngineStructs){
                     (policy_error, value_error) = net.measure_error(&a,&b,&pt,&vt);
                     let (n, p, v) = net.learn(&mut optim, 1e-3, 1.0,policy_error,value_error);
                     net = n;
-                    if step % 20 == 0 {
-                        println!("step {step}: policy {p:.3} value {v:.3}");
-                    }
+                    println!("step {step}: policy {p:.3} value {v:.3}");
                 }
                 obj.net = net.clone();  
-                save_weight(obj);
             }
+            save_weight(obj);
             println!("ostatok:{}",samples.len());
         }
     }
