@@ -1,15 +1,22 @@
 (;
-EV[14th Ricoh Pro Pairgo Cup]
-RO[Quarterfinal playoff]
-PB[Konishi Kazuko, 8p & Sakai Hideyuki, 7p]
-PW[Mannami Kana, 4p & Cho U, Meijin/Gosei]
+EV[NHK New Year 2002]
+RO[2]
+PB[Kobayashi Izumi]
+BR[5p]
+PW[Aoki Kikuyo]
+WR[8p]
 KM[6.5]
-RE[B+R]
-DT[2007-12-08]
-PC[Tokyo]
+RE[W+6.5]
+DT[2002-01-02]
+PC[Japan]
 SZ[9]
 
-;B[fe];W[de];B[df];W[cf];B[dg];W[ce];B[ee];W[he];B[ge];W[hf]
-;B[hd];W[hc];B[gd];W[fg];B[ie];W[ec];B[cg];W[cc];B[gg];W[eh]
-;B[ff];W[bg];B[bh];W[ch];B[dh];W[ah];B[fb];W[gh];B[hg];W[bi]
-;B[di];W[eb];B[gb])
+;B[fg];W[de];B[fe];W[ec];B[cc];W[gd];B[ge];W[bd];B[dd];W[ed]
+;B[ce];W[cf];B[ee];W[df];B[be];W[cd];B[dc];W[bc];B[bb];W[bf]
+;B[eb];W[fb];B[db];W[gc];B[fd];W[fc];B[ac];W[ae];B[ca];W[he]
+;B[hf];W[id];B[hb];W[hc];B[if];W[ib];B[dh];W[ch];B[dg];W[ef]
+;B[ff];W[eg];B[eh];W[cg];B[ie];W[hd];B[fh];W[di];B[ei];W[ci]
+;B[ga];W[gb];B[fa];W[ha];B[ea];
+TW[af][ag][ah][ai][be][bg][bh][bi][ce][hb][ia][ic]
+TB[aa][ba][da][cb][gf][gg][hg][ig][gh][hh][ih][fi][gi][hi][ii]
+)

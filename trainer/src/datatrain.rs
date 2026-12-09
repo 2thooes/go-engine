@@ -20,6 +20,7 @@ pub fn data_train(obj: &mut EngineStructs,epoch: u64){
     let mut samples: Samples = Default::default();
     for epoch_idx in 0..epoch{
         for file_ind in 1..=files_amount{
+            println!("parsing: {}", file_ind);
             obj.clear();
             let mut is_black_won = true; 
             let turns = game_data_from_sgf(obj,&mut is_black_won,file_ind,"training_data");

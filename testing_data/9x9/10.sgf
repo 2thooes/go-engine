@@ -1,15 +1,16 @@
 (;
-EV[15th Ricoh Pro Pairgo Cup]
-RO[Quarterfinal playoff]
-PB[Aoki Kikuyo, 8p & Yamada Kimio, 9p]
-PW[Okada Yumiko, 6p & Hikosaka Naoto, 9p]
+EV[Mini-Go]
+PB[Yamamoto Kentaro]
+BR[2p]
+PW[Shiraishi Kyoko]
+WR[3p]
 KM[6.5]
-RE[W+R]
-DT[2008-12-06]
-PC[Tokyo]
+RE[B+R]
+DT[2000-02-19]
 SZ[9]
 
-;B[fe];W[dd];B[df];W[fc];B[cd];W[cc];B[ce];W[bc];B[gc];W[fd]
-;B[gd];W[fg];B[eh];W[eg];B[dg];W[gf];B[ge];W[fh];B[dh];W[he]
-;B[hd];W[hf];B[hh];W[hg];B[fb];W[eb];B[db];W[gb];B[fa];W[ea]
-;B[ef];W[ed];B[fi];W[ff];B[gh];W[ee];B[hb];W[ha])
+;B[fd];W[ce];B[df];W[gg];B[de];W[cd];B[hf];W[ec];B[fc];W[eh]
+;B[cf];W[ed];B[fe];W[bf];B[bg];W[be];B[hg];W[ch];B[cg];W[bh]
+;B[ah];W[hh];B[fg];W[fh];B[gf];W[gh];B[dh];W[eg];B[bi];W[ef]
+;B[ee];W[ff];B[cb];W[fb];B[dd];W[db];B[dc];W[eb];B[gb];W[cc]
+;B[bb])

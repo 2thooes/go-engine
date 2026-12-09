@@ -15,6 +15,7 @@ pub fn test(obj: &mut EngineStructs){
     let files_amount = count_files_in_dir("testing_data",obj.size);
     let mut samples: Samples = Default::default();
     for i in 1..=files_amount{
+        println!("{}",i);
         let mut is_black_won = true; 
         let turns = game_data_from_sgf(obj,&mut is_black_won,i,"testing_data");
         match turns{
