@@ -3,7 +3,7 @@ use burn::{
     tensor::{Device, /*Distribution*/},
     prelude::*,
 };
-use go_core::{NetConfig,Net,EngineStructs,tensor_prep::{get_net_input,get_policy_output,get_value_output}};
+
 
 pub struct Sample {
     pub planes: Vec<f32>,    // has length of C * size^2

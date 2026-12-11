@@ -1,13 +1,11 @@
 use burn::{
     nn::{
-        conv::{Conv2d, Conv2dConfig},
-        Linear, LinearConfig, PaddingConfig2d, Relu,Tanh,
+        conv::Conv2d,
+        Linear, Relu,Tanh,
     },
     prelude::*,
-    tensor::Device,
     tensor::activation,
 };
-use std::{thread, time::Duration};
 
 use burn::optim::{GradientsParams, ModuleOptimizer};
 

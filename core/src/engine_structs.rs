@@ -1,12 +1,6 @@
 use burn::{
-    nn::{
-        conv::{Conv2d, Conv2dConfig},
-        Linear, LinearConfig, PaddingConfig2d, Relu,Tanh,
-    },
-    prelude::*,
     tensor::Device,
 };
-use std::{thread, time::Duration};
 use crate::net::Net;
 use crate::net_config::NetConfig;
 

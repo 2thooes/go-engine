@@ -1,14 +1,4 @@
-use burn::{
-    nn::{
-        conv::{Conv2d, Conv2dConfig},
-        Linear, LinearConfig, PaddingConfig2d, Relu,Tanh,
-    },
-    prelude::*,
-    tensor::Device,
-};
-use std::{thread, time::Duration};
-use crate::engine_structs::{EngineStructs,Board};
-use crate::NetConfig;
+use crate::engine_structs::EngineStructs;
 
 
 pub fn is_legal_move(obj: &EngineStructs, x: u8, y: u8, colour: &str) -> bool {

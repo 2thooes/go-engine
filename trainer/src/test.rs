@@ -4,10 +4,6 @@ use burn::{
 };
 use go_core::{EngineStructs,tensor_prep::{get_net_input,get_policy_output,get_value_output}};
 //use std::path::Path;
-use burn_store::BurnpackStore;
-use std::path::PathBuf;
-use sgf_parse::go::{parse, Move, Prop};
-use std::{error::Error, fs};
 use crate::functions::{count_files_in_dir,game_data_from_sgf};
 use crate::samples::{Sample,Samples};
 

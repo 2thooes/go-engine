@@ -1,8 +1,4 @@
-use burn::{
-    tensor::{Device},
-    prelude::*,
-};
-use go_core::{NetConfig,Net,EngineStructs};
+use go_core::EngineStructs;
 use std::path::PathBuf;
 
 mod cmd;
@@ -71,6 +67,4 @@ fn main()-> Result<(), Box<dyn std::error::Error>> {
             }
         }
     }
-
-    Ok(())
 }

@@ -2,7 +2,7 @@ use burn::{
     //prelude::*,
     tensor::Device,
 };
-use go_core::{NetConfig,Net,EngineStructs,tensor_prep::{get_net_input,get_policy_output,get_value_output}};
+use go_core::{NetConfig,Net,EngineStructs};
 //use std::path::Path;
 use burn_store::{BurnpackStore, ModuleSnapshot};
 use sgf_parse::go::{parse, Move, Prop};
@@ -42,7 +42,6 @@ pub fn count_files_in_dir(dir_name: &str,size:usize) -> u32{
         for entry in entries.flatten() {
             if let Ok(file_type) = entry.file_type() {
                 if file_type.is_file() {
-                    let file_path = entry.path();
                     files_amount += 1;
                 }
             }

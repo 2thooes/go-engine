@@ -1,12 +1,3 @@
-use burn::{
-    nn::{
-        conv::{Conv2d, Conv2dConfig},
-        Linear, LinearConfig, PaddingConfig2d, Relu,Tanh,
-    },
-    prelude::*,
-    tensor::Device,
-};
-use std::{thread, time::Duration};
 
 pub mod net;
 pub mod net_config;

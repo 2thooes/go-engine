@@ -93,6 +93,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
             }
             "genmove" => {
                 get_net_input(obj);
+                
             }
             "showboard" => {
                 if data.len() == 1{
