@@ -55,12 +55,27 @@ impl EngineStructs{
 
     pub fn change_size(&mut self, new_size: usize) {
         self.size = new_size;
+        self.net = NetConfig::new()
+            .with_size(new_size)
+            .with_channels(32)
+            .with_in_channels(12)
+            .with_value_hidden(64)
+            .init(&self.device);
+
         self.board.clear();
-        self.board.push(Board {cells: vec![0; new_size * new_size] });
+        self.board.push(Board {
+            cells: vec![0; new_size * new_size],
+        });
     }
 
     pub fn clear(&mut self) {
         let size = self.size;
+        self.net = NetConfig::new()
+            .with_size(size)
+            .with_channels(32)
+            .with_in_channels(12)
+            .with_value_hidden(64)
+            .init(&self.device);
         self.board.clear();
         self.board.push(Board{cells: vec![0; (size) * (size)]});
         self.white_capture = 0;

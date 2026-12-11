@@ -8,6 +8,7 @@ use burn::{
 };
 
 use burn::optim::{GradientsParams, ModuleOptimizer};
+use crate::net_config::NetConfig;
 
 #[derive(Module, Debug)]
 pub struct Net {
@@ -27,6 +28,8 @@ pub struct Net {
 }
 
 impl Net {
+
+
     /// x: [batch, in_channels, size, size] -> logits: [batch, size*size + 1]
     pub fn forward(&self, x: &Tensor<4>) -> (Tensor<2>, Tensor<2>) {
         let [batch, _, _, _] = x.dims();
@@ -67,5 +70,13 @@ impl Net {
 
         
         (net, p, v)
+    }
+    pub fn new_board(size: usize, device: Device) -> Net{
+        let net = NetConfig::new()
+            .with_size(size)
+            .with_in_channels(12)
+            .with_channels(32)
+            .init(&device);
+        net
     }
 }

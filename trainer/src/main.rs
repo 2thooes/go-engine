@@ -1,4 +1,4 @@
-use go_core::EngineStructs;
+use go_core::{EngineStructs,Net,weights};
 use std::path::PathBuf;
 
 mod cmd;
@@ -11,9 +11,9 @@ mod samples;
 fn weights(obj: &mut EngineStructs){
     let file_path = PathBuf::from(format!("weights/net_{}x{}.bpk", obj.size, obj.size));
     if file_path.is_file() {//if file exists, we will download the weights to our model
-        functions::load_weight(obj);
+        weights::load_weight(obj);
     } else { //if file does not exists, we will create it and save the weights
-        functions::save_weight(obj);
+        weights::save_weight(obj);
     }
 }
 
@@ -22,7 +22,7 @@ fn match_cmd(arguments: (String,String), obj: &mut EngineStructs){
         "boardsize" => {
             let size: usize = arguments.1.trim().parse().expect("expected a valid usize");
             if size == 9 || size == 13 || size == 19{
-                obj.net = functions::new_board(size,obj.device.clone());
+                obj.net = Net::new_board(size,obj.device.clone());
                 obj.change_size(size);
                 weights(obj);
             } 

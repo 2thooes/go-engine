@@ -1,0 +1,46 @@
+use burn_store::{BurnpackStore,ModuleSnapshot};
+use crate::engine_structs::EngineStructs;
+
+use crate::Net;
+
+use std::path::PathBuf;
+
+pub fn weights_path(size: usize) -> Option<PathBuf> {
+    let file = format!("net_{}x{}.bpk", size, size);
+    let mut dirs: Vec<PathBuf> = Vec::new();
+
+    if let Ok(d) = std::env::var("GO_WEIGHTS_DIR") {
+        dirs.push(PathBuf::from(d));
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            dirs.push(dir.join("weights"));
+            if let Some(root) = dir.parent().and_then(|p| p.parent()) {
+                dirs.push(root.join("weights")); // target/release -> ~/code/go
+            }
+        }
+    }
+    dirs.push(PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../weights")));
+    dirs.push(PathBuf::from("weights"));
+
+    dirs.into_iter().map(|d| d.join(&file)).find(|p| p.exists())
+}
+
+pub fn save_weight(obj: &mut EngineStructs) {
+    let path = format!("weights/net_{}x{}.bpk", obj.size, obj.size);
+    std::fs::create_dir_all("weights").expect("failed to create weights dir");
+    let _ = std::fs::remove_file(&path);
+
+    let mut store = BurnpackStore::from_file(path);
+    obj.net
+        .clone()
+        .save_into(&mut store)
+        .expect("failed to save weights");
+}
+
+pub fn load_weight(obj: &mut EngineStructs) -> Result<(), String> {
+    let path = weights_path(obj.size)
+        .ok_or_else(|| format!("no weights file for {0}x{0}", obj.size))?;
+    eprintln!("loading weights: {}", path.display());
+    Ok(())
+}

@@ -1,7 +1,8 @@
 use std::io;
 use crate::showboard;
-use go_core::{EngineStructs,tensor_prep::get_net_input};
+use go_core::{EngineStructs,tensor_prep::get_net_input,weights};
 use crate::play::play;
+use crate::genmove::genmove;
 
 pub fn gtp_loop(obj:&mut EngineStructs){
     loop{
@@ -54,8 +55,8 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                     match data[1].parse::<u8>() {
                         Ok(number) => {
                             if number == 19 || number == 13 || number == 9 {
-                                obj.clear();
                                 obj.change_size(number as usize);
+                                weights::load_weight(obj);
                                 println!("= ");
                             }
                             else {
@@ -67,6 +68,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                         }
                     }
                 }
+                
             }
             "clear_board" => {
                 obj.clear();
@@ -92,8 +94,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                 play(obj, data);
             }
             "genmove" => {
-                get_net_input(obj);
-                
+                genmove(obj,data);
             }
             "showboard" => {
                 if data.len() == 1{
@@ -104,6 +105,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                 println!("Command not found");
             }
             }
+            println!();
         }
     }
 }

@@ -8,32 +8,7 @@ use burn_store::{BurnpackStore, ModuleSnapshot};
 use sgf_parse::go::{parse, Move, Prop};
 use std::{error::Error, fs};
 
-pub fn new_board(size: usize, device: Device) -> Net{
-    let net = NetConfig::new()
-        .with_size(size)
-        .with_in_channels(12)
-        .with_channels(32)
-        .init(&device);
-    net
-}
 
-pub fn save_weight(obj: &mut EngineStructs) {
-    let path = format!("weights/net_{}x{}.bpk", obj.size, obj.size);
-    std::fs::create_dir_all("weights").expect("failed to create weights dir");
-    let _ = std::fs::remove_file(&path);
-
-    let mut store = BurnpackStore::from_file(path);
-    obj.net
-        .clone()
-        .save_into(&mut store)
-        .expect("failed to save weights");
-}
-
-pub fn load_weight(obj: &mut EngineStructs){
-    let mut store = BurnpackStore::from_file(format!("weights/net_{}x{}.bpk",obj.size,obj.size));
-    obj.net = new_board(obj.size as usize, obj.device.clone());
-    obj.net.load_from(&mut store).expect("cannot load from BurnpackStore");
-}
 
 //counts amount of the files
 pub fn count_files_in_dir(dir_name: &str,size:usize) -> u32{

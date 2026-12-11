@@ -6,7 +6,8 @@ use go_core::{EngineStructs,tensor_prep::{get_net_input,get_policy_output,get_va
 use burn::optim::AdamConfig;
 use rand::seq::SliceRandom;
 
-use crate::functions::{game_data_from_sgf, save_weight, count_files_in_dir};
+use crate::functions::{game_data_from_sgf, count_files_in_dir};
+use crate::weights::{save_weight};
 use crate::samples::{Sample,Samples};
 
 pub fn data_train(obj: &mut EngineStructs,epoch: u64){
@@ -64,7 +65,7 @@ pub fn data_train(obj: &mut EngineStructs,epoch: u64){
                     let value_error: Tensor<1>;
 
                     (policy_error, value_error) = net.measure_error(&a,&b,&pt,&vt);
-                    let (n, p, v) = net.learn(&mut optim, 1e-4, 1.0,policy_error,value_error);
+                    let (n, p, v) = net.learn(&mut optim, 1e-3, 1.0,policy_error,value_error);
                     net = n;
                     println!("step {}: policy {p:.3} value {v:.3}",epoch_idx+1);
                     obj.net = net.clone();  

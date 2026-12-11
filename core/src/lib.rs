@@ -3,6 +3,7 @@ pub mod net;
 pub mod net_config;
 pub mod engine_structs;
 pub mod tensor_prep;
+pub mod weights;
 
 pub use crate::net::Net;
 pub use crate::net_config::NetConfig;

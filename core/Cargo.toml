@@ -5,3 +5,4 @@ edition.workspace = true
 
 [dependencies]
 burn = { workspace = true, features = ["flex","autodiff"] }
+burn-store = { workspace = true, features = ["std"] }

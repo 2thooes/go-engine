@@ -7,3 +7,4 @@ edition.workspace = true
 go_core = { path = "../core" }
 burn = { workspace = true, features = ["flex","optim","std"] }
 burn-store = { workspace = true, features = ["std"] }
+rand = "0.9"
