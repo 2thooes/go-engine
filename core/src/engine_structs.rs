@@ -63,6 +63,8 @@ impl EngineStructs{
             .init(&self.device);
 
         self.board.clear();
+        self.white_capture = 0;
+        self.black_capture = 0;
         self.board.push(Board {
             cells: vec![0; new_size * new_size],
         });

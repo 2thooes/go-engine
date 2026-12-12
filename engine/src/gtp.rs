@@ -28,7 +28,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
             }
             "version" => {
                 if data.len() == 1{
-                    println!("= 0.0.0");
+                    println!("= 1.0.1");
                 }
             }
             "known_command" => {
