@@ -1,5 +1,6 @@
 use go_core::{EngineStructs,tensor_prep::is_legal_move};
 
+//Returns true if it is autopass, false if not
 fn is_auto_pass(obj: &mut EngineStructs,is_black: bool) -> bool{
     (obj.board.len() % 2) as u8 == !is_black as u8
 }
@@ -50,7 +51,7 @@ pub fn play(obj: &mut EngineStructs, data:Vec<&str>){
     }
     let mut x_coord = first_coordinate.chars().next().unwrap() as u8 - 'a' as u8;
     if first_coordinate >= "i" {
-        // пропускаем букву "i"
+        // Skipping "i" letter 
         x_coord -= 1;
     }
 

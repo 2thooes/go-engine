@@ -22,7 +22,7 @@ pub struct NetConfig {
 
 impl NetConfig {
 
-
+    //Initializing of Net
     pub fn init(&self, device: &Device) -> Net {
         let c = self.channels;
         let n = self.size;

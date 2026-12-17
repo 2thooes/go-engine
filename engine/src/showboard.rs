@@ -2,6 +2,7 @@ use crate::EngineStructs;
 use std::io;
 use std::io::Write;
 
+//Just shows board
 pub fn show_board(obj:&EngineStructs){
     let letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T'];
     let size = obj.size;

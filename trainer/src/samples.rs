@@ -3,7 +3,6 @@ use burn::{
     prelude::*,
 };
 
-
 pub struct Sample {
     pub planes: Vec<f32>,    // has length of C * size^2
     pub policy: usize, // from 0 to Size^2 is move, if size^2 pass

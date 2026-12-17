@@ -26,6 +26,7 @@ pub fn weights_path(size: usize) -> Option<PathBuf> {
     dirs.into_iter().map(|d| d.join(&file)).find(|p| p.exists())
 }
 
+//Saves the weights for current net
 pub fn save_weight(obj: &mut EngineStructs) {
     let path = format!("weights/net_{}x{}.bpk", obj.size, obj.size);
     std::fs::create_dir_all("weights").expect("failed to create weights dir");
@@ -38,6 +39,7 @@ pub fn save_weight(obj: &mut EngineStructs) {
         .expect("failed to save weights");
 }
 
+//Loads the weights from bpk
 pub fn load_weight(obj: &mut EngineStructs) -> Result<(), String> {
     let path = weights_path(obj.size)
         .ok_or_else(|| format!("no weights file for {0}x{0}", obj.size))?;

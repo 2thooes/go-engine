@@ -47,7 +47,7 @@ pub fn data_train(obj: &mut EngineStructs,epoch: u64){
                 }
                 _ => println!("Error"),
             }
-            if file_ind % 10 == 0 {
+            if file_ind % 100 == 0 {
                 let mut rng = rand::rng(); 
                 samples.array.shuffle(&mut rng);
                 while samples.len() >= 128 {
@@ -65,7 +65,7 @@ pub fn data_train(obj: &mut EngineStructs,epoch: u64){
                     let value_error: Tensor<1>;
 
                     (policy_error, value_error) = net.measure_error(&a,&b,&pt,&vt);
-                    let (n, p, v) = net.learn(&mut optim, 1e-3, 1.0,policy_error,value_error);
+                    let (n, p, v) = net.learn(&mut optim, 1e-4, 1.0,policy_error,value_error);
                     net = n;
                     println!("step {}: policy {p:.3} value {v:.3}",epoch_idx+1);
                     obj.net = net.clone();  

@@ -31,6 +31,7 @@ pub fn softmax(policy: Tensor<2>) -> Vec<f32> {
     exps.into_iter().map(|e| e / sum).collect()
 }
 
+//Function that generates move
 pub fn genmove(obj: &mut EngineStructs, data:Vec<&str>){
     let possible_colours = ["b", "w", "black", "white"];
 
@@ -107,20 +108,4 @@ pub fn genmove(obj: &mut EngineStructs, data:Vec<&str>){
     };
 
     println!("= {}\n", coord);
-
-    /*for y in 0..size {
-        for x in 0..size {
-            let idx = y * size + x;
-            let p = policy_data.get(idx).copied().unwrap_or(0.0);
-            print!("{:6.2}% ", p * 100.0);
-        }
-        println!();
-        println!();
-    }
-
-    let pass_idx = size * size;
-    if let Some(&pass_p) = policy_data.get(pass_idx) {
-        println!("pass: {:.2}", pass_p * 100.0);
-    }
-    println!("value:{}", value);*/
 }

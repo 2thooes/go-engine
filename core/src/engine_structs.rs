@@ -18,7 +18,7 @@ pub struct EngineStructs{
     pub white_capture: u16,
     pub black_capture: u16,
 }
-
+//Default constructor for Engine Struct
 impl Default for EngineStructs{
     fn default() -> Self{
         let device = Device::default();
@@ -52,7 +52,7 @@ impl EngineStructs{
     pub fn last_ind(&self) -> usize {
         self.board.len() - 1
     }
-
+    //Changes the size of board
     pub fn change_size(&mut self, new_size: usize) {
         self.size = new_size;
         self.net = NetConfig::new()
@@ -69,7 +69,7 @@ impl EngineStructs{
             cells: vec![0; new_size * new_size],
         });
     }
-
+    //Clears the board
     pub fn clear(&mut self) {
         let size = self.size;
         self.net = NetConfig::new()
@@ -83,7 +83,7 @@ impl EngineStructs{
         self.white_capture = 0;
         self.black_capture = 0;
     }
-
+    
     pub fn make_move(&mut self, x: u8, y: u8, colour: &str) {
         let stone_value = if colour.to_lowercase() == "b" || colour.to_lowercase() == "black" { 1 } else { 2 };
         let last_index = self.last_ind();
