@@ -52,7 +52,7 @@ pub fn genmove(obj: &mut EngineStructs, data:Vec<&str>){
         obj.board.push(last_board.unwrap().clone());
         println!("autopass");
     }
-    let data = get_net_input(obj);
+    let data = get_net_input(obj,&1);
     let size = obj.size;
     let channels = data.len() / (size * size);
     let input_tensor = Tensor::<4>::from_data(TensorData::new(data, [1, channels, size, size]),&obj.device);
@@ -106,6 +106,22 @@ pub fn genmove(obj: &mut EngineStructs, data:Vec<&str>){
         obj.make_move((mv%size) as u8,(mv/size) as u8,&colour_owned);
         format!("{}{}", letter, size - mv / size)
     };
+
+    for y in 0..size {
+        for x in 0..size {
+            let idx = y * size + x;
+            let p = policy_data.get(idx).copied().unwrap_or(0.0);
+            print!("{:6.2}% ", p * 100.0);
+        }
+        println!();
+        println!();
+    }
+
+    let pass_idx = size * size;
+    if let Some(&pass_p) = policy_data.get(pass_idx) {
+        println!("pass: {:.2}", pass_p * 100.0);
+    }
+    println!("value:{}", value);
 
     println!("= {}\n", coord);
 }

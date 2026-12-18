@@ -16,7 +16,7 @@ pub fn weights_path(size: usize) -> Option<PathBuf> {
         if let Some(dir) = exe.parent() {
             dirs.push(dir.join("weights"));
             if let Some(root) = dir.parent().and_then(|p| p.parent()) {
-                dirs.push(root.join("weights")); // target/release -> ~/code/go
+                dirs.push(root.join("weights")); 
             }
         }
     }
@@ -28,6 +28,8 @@ pub fn weights_path(size: usize) -> Option<PathBuf> {
 
 //Saves the weights for current net
 pub fn save_weight(obj: &mut EngineStructs) {
+    println!("Save");
+
     let path = format!("weights/net_{}x{}.bpk", obj.size, obj.size);
     std::fs::create_dir_all("weights").expect("failed to create weights dir");
     let _ = std::fs::remove_file(&path);
@@ -43,6 +45,17 @@ pub fn save_weight(obj: &mut EngineStructs) {
 pub fn load_weight(obj: &mut EngineStructs) -> Result<(), String> {
     let path = weights_path(obj.size)
         .ok_or_else(|| format!("no weights file for {0}x{0}", obj.size))?;
-    eprintln!("loading weights: {}", path.display());
+
+    let mut store = BurnpackStore::from_file(path.clone());
+    let result = obj
+        .net
+        .load_from(&mut store)
+        .map_err(|e| format!("failed to load {}: {e}", path.display()))?;
+
+    if !result.is_success() {
+        return Err(format!("weights applied with problems: {result:?}"));
+    }
+
+    println!("loaded weights: {}", path.display());
     Ok(())
 }

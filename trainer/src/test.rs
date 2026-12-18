@@ -2,7 +2,7 @@ use burn::{
     
     prelude::*,
 };
-use go_core::{EngineStructs,tensor_prep::{get_net_input,get_policy_output,get_value_output}};
+use go_core::{EngineStructs,Board,tensor_prep::{get_net_input,get_policy_output,get_value_output}};
 use crate::functions::{count_files_in_dir,game_data_from_sgf};
 use crate::samples::{Sample,Samples};
 
@@ -10,7 +10,8 @@ pub fn test(obj: &mut EngineStructs){
     let files_amount = count_files_in_dir("testing_data",obj.size);
     let mut samples: Samples = Default::default();
     for i in 1..=files_amount{
-        obj.clear();
+        obj.board.clear();
+        obj.board.push(Board{cells: vec![0; (obj.size) * (obj.size)]});
         println!("{}",i);
         let mut is_black_won = true; 
         let turns = game_data_from_sgf(obj,&mut is_black_won,i,"testing_data");

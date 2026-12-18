@@ -1,10 +1,5 @@
-use burn::{
-    //prelude::*,
-    tensor::Device,
-};
-use go_core::{NetConfig,Net,EngineStructs};
-//use std::path::Path;
-use burn_store::{BurnpackStore, ModuleSnapshot};
+
+use go_core::{EngineStructs};
 use sgf_parse::go::{parse, Move, Prop};
 use std::{error::Error, fs};
 
