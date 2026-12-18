@@ -32,7 +32,52 @@ pub fn is_legal_move(obj: &EngineStructs, x: u8, y: u8, colour: &str) -> bool {
     true
 }
 
-pub fn get_net_input(obj: & EngineStructs) -> Vec<f32> {
+fn transform_coord(sym: &u8, x: usize, y: usize, size: usize) -> (usize, usize) {
+    let last = size - 1;
+    match sym {
+        // 1:(0°)
+        1 => (x, y),
+        // 2: 90° clockwise
+        2 => (last - y, x),
+        // 3: 180°
+        3 => (last - x, last - y),
+        // 4: 270° clockwise
+        4 => (y, last - x),
+        // 5: horizontal reflection
+        5 => (last - x, y),
+        // 6: vertical reflection 
+        6 => (x, last - y),
+        // 7: Reflection by main diagonal
+        7 => (y, x),
+        // 8: reflection by side diagonal
+        8 | _ => (last - y, last - x),
+    }
+}
+pub fn rotation(data: Vec<f32>, channels: usize, size: usize,sym: &u8) -> Vec<f32> {
+    let plane_size = size * size;
+    debug_assert_eq!(data.len(), channels * plane_size);
+
+    if *sym == 1 {
+        return data;
+    }
+
+    let mut out = vec![0.0f32; data.len()];
+    for c in 0..channels {
+        let base = c * plane_size;
+        for y in 0..size {
+            for x in 0..size {
+                let (nx, ny) = transform_coord(sym, x, y, size);
+                let src_idx = base + y * size + x;
+                let dst_idx = base + ny * size + nx;
+                out[dst_idx] = data[src_idx];
+            }
+        }
+    }
+
+    out
+}
+
+pub fn get_net_input(obj: &EngineStructs,sym: &u8) -> Vec<f32> {
     let channels: usize = 12;
     let size: usize = obj.size;
     let mut data: Vec<f32> = Vec::with_capacity(channels * size * size);
@@ -111,25 +156,15 @@ pub fn get_net_input(obj: & EngineStructs) -> Vec<f32> {
     }
 
     data.append(&mut last_enemy_move);
-    /*println!("input tensor data:");
-    for i in 0..channels as u16 {
-        for j in 0..size {
-            for k in 0..size {
-                print!(" {} ",data[i as usize * size * size + j * size + k]);
-            }
-            println!("");
-        }
-        println!("");
-        println!("");
-    }*/
-    data
+    rotation(data,channels,size,sym)
 }
 
-pub fn get_policy_output(x:u8,y:u8,size:usize) -> usize{
+pub fn get_policy_output(x:u8,y:u8,size:usize,sum:&u8) -> usize{
     if x == 99 && y == 99 {
         return size * size;
     }
-    (y as usize) * size + (x as usize)
+    let (newx, newy) = transform_coord(sum,x.into(),y.into(),size);
+    (newy as usize) * size + (newx as usize)
 }
 
 pub fn get_value_output(is_black_won:bool, obj: &EngineStructs) -> f32{

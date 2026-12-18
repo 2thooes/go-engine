@@ -30,8 +30,9 @@ pub fn data_train(obj: &mut EngineStructs,epoch: u64){
                         .map(|(s, a, b)| (s.to_string(), a, b))
                         .collect();
                     for i in moves{
-                        let input: Vec<f32> = get_net_input(obj);
-                        let target_policy: usize = get_policy_output(i.1,i.2,obj.size);
+                        let sum = rand::random_range(1..=8);
+                        let input: Vec<f32> = get_net_input(obj,&sum);
+                        let target_policy: usize = get_policy_output(i.1,i.2,obj.size,&sum);
                         let target_value: f32 = get_value_output(is_black_won,obj);
 
                         let sample = Sample{

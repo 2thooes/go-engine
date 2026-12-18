@@ -3,7 +3,6 @@ use burn::{
     prelude::*,
 };
 use go_core::{EngineStructs,tensor_prep::{get_net_input,get_policy_output,get_value_output}};
-//use std::path::Path;
 use crate::functions::{count_files_in_dir,game_data_from_sgf};
 use crate::samples::{Sample,Samples};
 
@@ -11,6 +10,7 @@ pub fn test(obj: &mut EngineStructs){
     let files_amount = count_files_in_dir("testing_data",obj.size);
     let mut samples: Samples = Default::default();
     for i in 1..=files_amount{
+        obj.clear();
         println!("{}",i);
         let mut is_black_won = true; 
         let turns = game_data_from_sgf(obj,&mut is_black_won,i,"testing_data");
@@ -21,8 +21,8 @@ pub fn test(obj: &mut EngineStructs){
                     .map(|(s, a, b)| (s.to_string(), a, b))
                     .collect();
                 for i in moves{
-                    let input: Vec<f32> = get_net_input(obj);
-                    let target_policy: usize = get_policy_output(i.1,i.2,obj.size);
+                    let input: Vec<f32> = get_net_input(obj,&1);
+                    let target_policy: usize = get_policy_output(i.1,i.2,obj.size,&1);
                     let target_value: f32 = get_value_output(is_black_won,obj);
 
                     let sample = Sample{
