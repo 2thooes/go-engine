@@ -1,6 +1,6 @@
 use std::io;
 use crate::showboard;
-use go_core::{EngineStructs,tensor_prep::get_net_input,weights};
+use go_core::{EngineStructs,weights};
 use crate::play::play;
 use crate::genmove::genmove;
 
@@ -56,7 +56,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                         Ok(number) => {
                             if number == 19 || number == 13 || number == 9 {
                                 obj.change_size(number as usize);
-                                weights::load_weight(obj);
+                                let _ = weights::load_weight(obj);
                                 println!("= ");
                             }
                             else {

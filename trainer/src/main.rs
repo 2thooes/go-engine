@@ -11,7 +11,7 @@ mod samples;
 fn weights(obj: &mut EngineStructs){
     let file_path = PathBuf::from(format!("weights/net_{}x{}.bpk", obj.size, obj.size));
     if file_path.is_file() {//if file exists, we will download the weights to our model
-        weights::load_weight(obj);
+        let _ = weights::load_weight(obj);
     } else { //if file does not exists, we will create it and save the weights
         weights::save_weight(obj);
     }

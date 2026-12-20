@@ -1,4 +1,4 @@
-use go_core::{EngineStructs,tensor_prep::{is_legal_move,get_net_input,get_policy_output,get_value_output}};
+use go_core::{EngineStructs,tensor_prep::{is_legal_move,get_net_input}};
 
 use burn::{
     prelude::*,

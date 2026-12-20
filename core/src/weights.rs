@@ -1,8 +1,6 @@
 use burn_store::{BurnpackStore,ModuleSnapshot};
 use crate::engine_structs::EngineStructs;
 
-use crate::Net;
-
 use std::path::PathBuf;
 
 pub fn weights_path(size: usize) -> Option<PathBuf> {
