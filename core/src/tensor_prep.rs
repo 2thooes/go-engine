@@ -53,11 +53,13 @@ fn transform_coord(sym: &u8, x: usize, y: usize, size: usize) -> (usize, usize) 
         8 | _ => (last - y, last - x),
     }
 }
-pub fn rotation(data: Vec<f32>, channels: usize, size: usize,sym: &u8) -> Vec<f32> {
+
+//This function is filling the vector, but turned by rotation argument.
+pub fn rotation(data: Vec<f32>, channels: usize, size: usize,rotation: &u8) -> Vec<f32> {
     let plane_size = size * size;
     debug_assert_eq!(data.len(), channels * plane_size);
 
-    if *sym == 1 {
+    if *rotation == 1 {
         return data;
     }
 
@@ -66,7 +68,7 @@ pub fn rotation(data: Vec<f32>, channels: usize, size: usize,sym: &u8) -> Vec<f3
         let base = c * plane_size;
         for y in 0..size {
             for x in 0..size {
-                let (nx, ny) = transform_coord(sym, x, y, size);
+                let (nx, ny) = transform_coord(rotation, x, y, size);
                 let src_idx = base + y * size + x;
                 let dst_idx = base + ny * size + nx;
                 out[dst_idx] = data[src_idx];
@@ -77,6 +79,7 @@ pub fn rotation(data: Vec<f32>, channels: usize, size: usize,sym: &u8) -> Vec<f3
     out
 }
 
+//Translates the last boardstate to vector, which will go to network input
 pub fn get_net_input(obj: &EngineStructs,sym: &u8) -> Vec<f32> {
     let channels: usize = 12;
     let size: usize = obj.size;
@@ -178,7 +181,7 @@ pub fn get_value_output(is_black_won:bool, obj: &EngineStructs) -> f32{
 mod tests {
     use super::*;
 
-    // ---------- хелперы ----------
+    // ---------- helpers ----------
 
     fn parse_board(rows: &[&str]) -> Board {
         let cells = rows
@@ -194,7 +197,7 @@ mod tests {
         Board { cells }
     }
 
-    /// Последняя позиция в history текущая.
+    /// Checks if last position is current one.
     fn make_engine(history: &[&[&str]]) -> EngineStructs {
         let size = history[0].len();
         let board: Vec<Board> = history.iter().map(|h| parse_board(h)).collect();
@@ -219,12 +222,12 @@ mod tests {
         }
     }
 
-    /// Одна позиция без истории.
+    /// One position without history.
     fn pos(rows: &[&str]) -> EngineStructs {
         make_engine(&[rows])
     }
 
-    /// Единственное место, зависящее от сигнатуры is_legal_move.
+    /// Tunnel to is_legal_move.
     fn legal(e: &EngineStructs, x: u8, y: u8, colour: &str) -> bool {
         is_legal_move(e, x, y, colour)
     }
@@ -234,7 +237,7 @@ mod tests {
 
     const EMPTY5: [&str; 5] = [".....", ".....", ".....", ".....", "....."];
 
-    // ---------- границы ----------
+    // ---------- borders ----------
 
     #[test]
     fn empty_board_all_points_legal_for_both_colours() {
@@ -282,7 +285,7 @@ mod tests {
         assert!(!legal(&e, 0, 0, W));
     }
 
-    // ---------- цвет ----------
+    // ---------- Colour ----------
 
     #[test]
     fn colour_accepts_all_spellings() {
@@ -294,7 +297,6 @@ mod tests {
 
     #[test]
     fn colour_does_not_depend_on_history_length() {
-        // один и тот же ход одним и тем же цветом при разной длине истории
         let rows = [".X...", "X....", ".....", ".....", "....."];
         let short = pos(&rows);
         let long = make_engine(&[&EMPTY5, &EMPTY5, &rows]);
@@ -304,7 +306,7 @@ mod tests {
         assert!(!legal(&long, 0, 0, W));
     }
 
-    // ---------- занятость ----------
+    // ---------- Is taken ----------
 
     #[test]
     fn occupied_points_are_illegal_for_both_colours() {
@@ -335,12 +337,10 @@ mod tests {
 
     #[test]
     fn uses_latest_position_not_first() {
-        // в первой позиции (1,1) занято белым, в последней свободно
         let first = [".....", ".O...", ".....", ".....", "....."];
         let e = make_engine(&[&first, &EMPTY5]);
         assert!(legal(&e, 1, 1, B));
 
-        // наоборот: в последней занято
         let e = make_engine(&[&EMPTY5, &first]);
         assert!(!legal(&e, 1, 1, B));
     }
@@ -357,7 +357,7 @@ mod tests {
         assert_eq!(e.white_capture, 0, "white_capture changed");
     }
 
-    // ---------- самоубийство ----------
+    // ---------- suiside ----------
 
     #[test]
     fn suicide_in_corner_is_illegal() {
@@ -397,31 +397,27 @@ mod tests {
 
     #[test]
     fn point_is_suicide_for_one_colour_but_legal_for_other() {
-        // (0,0) окружён чёрными: чёрным это соединение, белым самоубийство
         let e = pos(&[".X...", "X....", ".....", ".....", "....."]);
         assert!(legal(&e, 0, 0, B));
         assert!(!legal(&e, 0, 0, W));
     }
 
-    // ---------- захват ----------
+    // ---------- capture ----------
 
     #[test]
     fn capturing_move_without_own_liberties_is_legal() {
-        // чёрный (0,0) сам без свобод, но забирает белый (1,0)
         let e = pos(&[".OX..", "OX...", "X....", ".....", "....."]);
         assert!(legal(&e, 0, 0, B));
     }
 
     #[test]
     fn capturing_group_by_filling_its_last_liberty_is_legal() {
-        // белая группа из трёх камней, единственная свобода (0,0)
         let e = pos(&[".OX..", "OOX..", "XXX..", ".....", "....."]);
         assert!(legal(&e, 0, 0, B));
     }
 
     #[test]
     fn same_point_is_capture_for_white_suicide_for_black() {
-        // чёрная группа с единственной свободой (0,0)
         let e = pos(&[".XO..", "XXO..", "OOO..", ".....", "....."]);
         assert!(!legal(&e, 0, 0, B));
         assert!(legal(&e, 0, 0, W));
@@ -429,19 +425,17 @@ mod tests {
 
     #[test]
     fn not_a_capture_if_group_keeps_a_liberty() {
-        // у белого (1,0) ещё есть свобода (1,1): ход (0,0) остаётся самоубийством
         let e = pos(&[".O...", "O....", "X....", ".....", "....."]);
         assert!(!legal(&e, 0, 0, B));
     }
 
-    // ---------- ко ----------
+    // ---------- ko ----------
 
     const KO_BEFORE: [&str; 5] = [".XO..", "XO.O.", ".XO..", ".....", "....."];
     const KO_AFTER: [&str; 5] = [".XO..", "X.XO.", ".XO..", ".....", "....."];
 
     #[test]
     fn ko_immediate_recapture_is_illegal() {
-        // чёрные взяли в (2,1); белые сразу берут обратно в (1,1) -> повтор позиции
         let e = make_engine(&[&KO_BEFORE, &KO_AFTER]);
         assert!(!legal(&e, 1, 1, W));
     }
@@ -456,7 +450,6 @@ mod tests {
 
     #[test]
     fn ko_recapture_is_legal_after_ko_threat_exchange() {
-        // между взятиями были ходы в других местах -> позиция новая
         let p2 = [".XO..", "X.XO.", ".XO..", ".....", "....O"];
         let p3 = [".XO..", "X.XO.", ".XO..", ".....", "X...O"];
         let e = make_engine(&[&KO_BEFORE, &KO_AFTER, &p2, &p3]);
@@ -465,7 +458,6 @@ mod tests {
 
     #[test]
     fn same_shape_without_history_is_not_ko() {
-        // та же форма, но предыдущей позиции нет -> взятие допустимо
         let e = pos(&KO_AFTER);
         assert!(legal(&e, 1, 1, W));
     }
