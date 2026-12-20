@@ -1,4 +1,3 @@
-
 use go_core::{EngineStructs};
 use sgf_parse::go::{parse, Move, Prop};
 use std::{error::Error, fs};

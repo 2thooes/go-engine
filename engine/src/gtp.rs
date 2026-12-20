@@ -1,12 +1,13 @@
 use std::io;
-use crate::showboard;
 use go_core::{EngineStructs,weights};
+
+use crate::showboard;
 use crate::play::play;
 use crate::genmove::genmove;
 
 pub fn gtp_loop(obj:&mut EngineStructs){
     loop{
-        let all_supported_commands = ["protocol_version","name","version","known_command","list_command","quit","boardsize","clear_board","komi","play","genmove","showboard"];
+        let all_supported_commands = ["protocol_version","name","version","known_command","list_commands","quit","boardsize","clear_board","komi","play","genmove","showboard"];
         let mut command = String::new();
         io::stdin()
             .read_line(&mut command)

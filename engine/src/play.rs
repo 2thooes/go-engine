@@ -1,4 +1,7 @@
-use go_core::{EngineStructs,tensor_prep::is_legal_move};
+use go_core::{
+    EngineStructs,
+    tensor_prep::is_legal_move
+};
 
 //Returns true if it is autopass, false if not
 fn is_auto_pass(obj: &mut EngineStructs,is_black: bool) -> bool{

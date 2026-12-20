@@ -1,7 +1,10 @@
 use burn::{
     nn::{
         conv::Conv2dConfig,
-        LinearConfig, PaddingConfig2d, Relu,Tanh,
+        LinearConfig, 
+        PaddingConfig2d, 
+        Relu,
+        Tanh,
     },
     prelude::*,
     tensor::Device,

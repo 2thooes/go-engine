@@ -1,8 +1,12 @@
-use go_core::{EngineStructs,tensor_prep::{is_legal_move,get_net_input}};
-
-use burn::{
-    prelude::*,
+use go_core::{
+    EngineStructs,
+    tensor_prep::{
+        is_legal_move,
+        get_net_input
+    }
 };
+
+use burn::prelude::*;
 
 pub fn softmax(policy: Tensor<2>) -> Vec<f32> {
     let data = policy.into_data();

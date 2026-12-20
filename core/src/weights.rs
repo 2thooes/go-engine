@@ -1,4 +1,8 @@
-use burn_store::{BurnpackStore,ModuleSnapshot};
+use burn_store::{
+    BurnpackStore,
+    ModuleSnapshot
+};
+
 use crate::engine_structs::EngineStructs;
 
 use std::path::PathBuf;

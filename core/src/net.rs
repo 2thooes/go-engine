@@ -1,7 +1,9 @@
 use burn::{
     nn::{
         conv::Conv2d,
-        Linear, Relu,Tanh,
+        Linear, 
+        Relu,
+        Tanh,
     },
     prelude::*,
     tensor::activation,
@@ -47,11 +49,11 @@ impl Net {
     }
 
     pub fn measure_error(&self,input_policy:& Tensor<2>,input_value:& Tensor<2>,target_policy:& Tensor<2>,target_value:& Tensor<2>) -> (Tensor<1>,Tensor<1>){
-        // 1. Policy cross-entropy: -sum(target * log_softmax(logits))
+        //Policy cross-entropy: -sum(target * log_softmax(logits))
         let log_probs = activation::log_softmax(input_policy.clone(), 1);
         let policy_loss = -(target_policy.clone() * log_probs).sum_dim(1).mean();
 
-        // 2. Value MSE: mean((pred - target)^2)
+        //Value MSE: mean((pred - target)^2)
         let diff = input_value.clone() - target_value.clone();
         let value_loss = (diff.clone() * diff).mean();
 
@@ -60,7 +62,7 @@ impl Net {
 
 
     pub fn learn(self,optim: &mut ModuleOptimizer,lr: f64,value_weight: f32,policy_loss: Tensor<1>,value_loss: Tensor<1>) -> (Self, f32, f32) {
-        // Берём скаляры лоссов для лога до вызова backward()
+        // Here we are taking scalars, to use them in backward()
         let p: f32 = policy_loss.clone().into_scalar::<f32>().elem();
         let v: f32 = value_loss.clone().into_scalar::<f32>().elem();
 

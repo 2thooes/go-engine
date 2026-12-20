@@ -1,8 +1,7 @@
-use burn::{
-    tensor::Device,
-};
+
 use crate::net::Net;
 use crate::net_config::NetConfig;
+use burn::tensor::Device;
 
 #[derive(Debug, Clone, PartialEq,Eq)]
 pub struct Board{
@@ -88,7 +87,9 @@ impl EngineStructs{
         let stone_value = if colour.to_lowercase() == "b" || colour.to_lowercase() == "black" { 1 } else { 2 };
         let last_index = self.last_ind();
         let mut next_board = self.board[last_index].clone();
-        next_board.cells[y as usize * self.size + x as usize] = stone_value;
+        if x != 99 && y != 99{
+            next_board.cells[y as usize * self.size + x as usize] = stone_value;
+        }
         self.board.push(next_board);
         self.resolve_captures(colour);
     }
@@ -105,7 +106,6 @@ impl EngineStructs{
                 if self.get(last_idx, y as usize, x as usize) == enemy_num{
                     if !self.test_liberties(x as usize, y as usize, enemy_num, &mut visited_stones){
                         enemy_kill = true;
-                        //println!("мы когото ебнули");
                         for i in &visited_stones{
                             self.put(last_idx, i.1 as usize, i.0 as usize, 0);
                             if enemy_num == 1{
@@ -124,8 +124,6 @@ impl EngineStructs{
                 for x in 0..self.size{
                     if self.get(last_idx, y as usize, x as usize) == my_num{
                         if !self.test_liberties(x as usize, y as usize, my_num, &mut visited_stones){
-                            
-                            //println!("нас ебнули");
                             for i in &visited_stones{
                                 self.put(last_idx, i.1 as usize, i.0 as usize, 0);
                                 if my_num == 1{

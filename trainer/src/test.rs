@@ -1,5 +1,4 @@
 use burn::{
-    
     prelude::*,
 };
 use go_core::{EngineStructs,Board,tensor_prep::{get_net_input,get_policy_output,get_value_output}};

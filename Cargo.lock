@@ -707,6 +707,7 @@ checksum = "02fd76ae6dc4f22a99ce4c5cd7ceb0d15e1ceb0910001df3a2ed87743648ae9d"
 dependencies = [
  "burn-backend",
  "burn-cubecl",
+ "burn-fusion",
  "cubecl",
 ]
 
@@ -2928,6 +2929,7 @@ name = "go_core"
 version = "0.1.0"
 dependencies = [
  "burn",
+ "burn-cuda",
  "burn-store",
  "rand 0.9.5",
 ]
