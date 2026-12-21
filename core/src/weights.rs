@@ -29,6 +29,7 @@ fn weights_candidates(size: usize) -> Vec<PathBuf> {
 
     dirs.into_iter().map(|d| d.join(&file)).collect()
 }
+
 pub fn weights_path(size: usize) -> Option<PathBuf> {
     weights_candidates(size).into_iter().find(|p| p.exists())
 }
@@ -67,7 +68,9 @@ pub fn load_weight(obj: &mut EngineStructs) -> Result<(), String> {
 
     if !result.is_success() {
         return Err(format!("weights applied with problems: {result:?}"));
+    }
 
+    // ВАЖНО: stderr, а не stdout, иначе ломается GTP
     eprintln!("loaded weights: {}", path.display());
     Ok(())
 }

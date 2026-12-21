@@ -7,6 +7,9 @@ use burn::tensor::Device;
 pub struct Board{
     pub cells: Vec<u8>,
 }
+
+
+
 #[derive(Clone)]
 pub struct EngineStructs{
     pub device: Device,

@@ -5,7 +5,7 @@ use go_core::{EngineStructs,Board,tensor_prep::{get_net_input,get_policy_output,
 use crate::functions::{count_files_in_dir,game_data_from_sgf};
 use crate::samples::{Sample,Samples};
 
-pub fn test(obj: &mut EngineStructs){
+pub fn test(obj: &mut EngineStructs) -> (f32,f32){
     let files_amount = count_files_in_dir("testing_data",obj.size);
     let mut samples: Samples = Default::default();
     for i in 1..=files_amount{
@@ -53,4 +53,8 @@ pub fn test(obj: &mut EngineStructs){
 
     (policy_error, value_error) = obj.net.measure_error(&a,&b,&pt,&vt);
     println!("Policy err on test dataset:{}\nValue err on test dataset: {}",policy_error.clone().into_scalar::<f32>().elem::<f32>(),value_error.clone().into_scalar::<f32>().elem::<f32>());
+
+    let p_err: f32 = policy_error.into_scalar();
+    let v_err: f32 = value_error.into_scalar();
+    (p_err,v_err)
 }

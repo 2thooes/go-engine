@@ -12,4 +12,4 @@ GC[not broadcast]
 ;B[ff];W[dd];B[cc];W[df];B[be];W[dc];B[cb];W[gd];B[he];W[eg]
 ;B[fg];W[ge];B[hf];W[fh];B[gh];W[eh];B[hd];W[gc];B[gf];W[bf]
 ;B[ce];W[cf];B[de];W[ee];B[ef];W[db];B[cd];W[hc];B[ed];W[fe]
-;B[eb];W[ec];B[da];W[fc];B[ch];W[bh])
+;B[eb];W[ec];B[da];W[fc];B[ch];W[bh];B[];W[])

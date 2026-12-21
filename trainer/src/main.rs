@@ -39,6 +39,49 @@ fn match_cmd(arguments: (String,String), obj: &mut EngineStructs){
                 println!("\"data_train\" cannot be called with argument {}",arguments.1);
             }
         },
+        "measuretrain" => {
+            let mut train_policy_err_arr: Vec<f32> = Vec::new();
+            let mut train_value_err_arr: Vec<f32> = Vec::new();
+            let mut train_policy_err: Vec<f32> = Vec::new();
+            let mut train_value_err: Vec<f32> = Vec::new();
+            let mut test_policy_err_arr: Vec<f32> = Vec::new();
+            let mut test_value_err_arr: Vec<f32> = Vec::new();
+
+            if let Ok(steps) = arguments.1.parse::<usize>() {
+                for i in 0..steps {
+                    println!("{i}");
+                    let (temp1, temp2) = datatrain::data_train(obj, 1);
+                    train_policy_err.push(temp1);
+                    train_value_err.push(temp2);
+
+                    if (i + 1) % 10 == 0 {
+                        let train_p_avg = train_policy_err.iter().sum::<f32>() / (train_policy_err.len() as f32);
+                        let train_v_avg = train_value_err.iter().sum::<f32>() / (train_value_err.len() as f32);
+                        train_policy_err_arr.push(train_p_avg);
+                        train_value_err_arr.push(train_v_avg);
+
+                        let (test_p, test_v) = test::test(obj);
+                        test_policy_err_arr.push(test_p);
+                        test_value_err_arr.push(test_v);
+                    }
+                }
+            } else {
+                eprintln!("Invalid step count: {}", arguments.1);
+            }
+
+            for (i, (((tp, tv), ep), ev)) in train_policy_err_arr
+                .iter()
+                .zip(&train_value_err_arr)
+                .zip(&test_policy_err_arr)
+                .zip(&test_value_err_arr)
+                .enumerate()
+                {
+                println!(
+                    "step {}: tr_p: {} tr_v: {} te_p: {} te_v: {}",
+                    i, tp, tv, ep, ev
+                );
+            }
+        }
         "selftrain" => {
             //let size: u64 = arguments.1.trim().parse().expect("expected a valid usize");
             selftrain::self_train(obj);
