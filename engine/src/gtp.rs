@@ -29,7 +29,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
             }
             "version" => {
                 if data.len() == 1{
-                    println!("= 1.1.0");
+                    println!("= 1.2.0");
                 }
             }
             "known_command" => {
@@ -73,6 +73,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
             }
             "clear_board" => {
                 obj.clear();
+                let _ = weights::load_weight(obj);//I searched for this bug for 5 hours
                 println!("= ");
             }
             "komi" => {

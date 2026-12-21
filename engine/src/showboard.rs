@@ -6,13 +6,13 @@ use std::io::Write;
 pub fn show_board(obj:&EngineStructs){
     let letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T'];
     let size = obj.size;
-    print!("   ");
+    eprint!("   ");
     for i in 0..size{
-        print!(" {} ", letters[i as usize]);
+        eprint!(" {} ", letters[i as usize]);
     }
-    println!();
+    eprintln!();
     for y in 0..size{
-        print!("{:>2} ", size - y);
+        eprint!("{:>2} ", size - y);
         for x in 0..size{
             let last_idx = obj.last_ind();
             let cell_value = obj.get(last_idx, y as usize, x as usize);
@@ -22,21 +22,21 @@ pub fn show_board(obj:&EngineStructs){
                 2 => 'O',
                 _ => '?',
             };
-            print!(" {} ", cell_char);
+            eprint!(" {} ", cell_char);
         }
-        print!("{:>2} ", size - y);
+        eprint!("{:>2} ", size - y);
         if size - y == 2 {
-            print!("\tWHITE (O) has captured {} stones", obj.white_capture);
+            eprint!("\tWHITE (O) has captured {} stones", obj.white_capture);
         } 
         if size - y == 1 {
-            print!("\tBLACK (X) has captured {} stones", obj.black_capture);
+            eprint!("\tBLACK (X) has captured {} stones", obj.black_capture);
         }
-        println!();
+        eprintln!();
     }
-    print!("   ");
+    eprint!("   ");
     for i in 0..size{
-        print!(" {} ", letters[i as usize]);
+        eprint!(" {} ", letters[i as usize]);
     }
-    println!();
+    eprintln!();
     io::stdout().flush().unwrap();
 }
