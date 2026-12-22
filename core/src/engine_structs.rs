@@ -8,17 +8,20 @@ pub struct Board{
     pub cells: Vec<u8>,
 }
 
-
+#[derive(Clone)]
+pub struct BoardInfo{
+    pub board: Vec<Board>,
+    pub size: usize,
+    pub komi: f32,
+    pub white_capture: i16,
+    pub black_capture: i16,
+}
 
 #[derive(Clone)]
 pub struct EngineStructs{
     pub device: Device,
     pub net: Net,
-    pub komi: f32,
-    pub size: usize,
-    pub board: Vec<Board>,
-    pub white_capture: u16,
-    pub black_capture: u16,
+    pub board_info: BoardInfo,
 }
 //Default constructor for Engine Struct
 impl Default for EngineStructs{
@@ -31,9 +34,23 @@ impl Default for EngineStructs{
                 .with_channels(32)
                 .init(&device),
             device,
-            komi: 6.5,
+            board_info: BoardInfo{
+                board:vec![Board{cells: vec![0; 19*19]}],
+                size: 19,
+                komi: 6.5,
+                white_capture: 0,
+                black_capture: 0,
+            }
+        }
+    }
+}
+
+impl Default for BoardInfo{
+    fn default() -> Self{
+        Self{
+            board: vec![Board{cells: vec![0; 19*19]}],      
             size: 19,
-            board: vec![Board{cells: vec![0; 19*19]}],
+            komi: 6.5,
             white_capture: 0,
             black_capture: 0,
         }
@@ -41,6 +58,34 @@ impl Default for EngineStructs{
 }
 
 impl EngineStructs{
+    
+    //Changes the size of board
+    pub fn change_size(&mut self, new_size: usize) {
+        self.net = NetConfig::new()
+            .with_size(new_size)
+            .with_channels(32)
+            .with_in_channels(12)
+            .with_value_hidden(64)
+            .init(&self.device);
+
+        self.board_info.size = new_size;
+        self.board_info.clear();
+        
+    }
+    //Clears the board
+    pub fn clear(&mut self) {
+        self.net = NetConfig::new()
+            .with_size(self.board_info.size)
+            .with_channels(32)
+            .with_in_channels(12)
+            .with_value_hidden(64)
+            .init(&self.device);
+        self.board_info.clear();
+    } 
+}
+ 
+
+impl BoardInfo {
     #[inline] 
     pub fn get(&self,idx: usize, y: usize, x: usize) -> u8 { 
         self.board[idx].cells[y * self.size + x] 
@@ -54,38 +99,7 @@ impl EngineStructs{
     pub fn last_ind(&self) -> usize {
         self.board.len() - 1
     }
-    //Changes the size of board
-    pub fn change_size(&mut self, new_size: usize) {
-        self.size = new_size;
-        self.net = NetConfig::new()
-            .with_size(new_size)
-            .with_channels(32)
-            .with_in_channels(12)
-            .with_value_hidden(64)
-            .init(&self.device);
 
-        self.board.clear();
-        self.white_capture = 0;
-        self.black_capture = 0;
-        self.board.push(Board {
-            cells: vec![0; new_size * new_size],
-        });
-    }
-    //Clears the board
-    pub fn clear(&mut self) {
-        let size = self.size;
-        self.net = NetConfig::new()
-            .with_size(size)
-            .with_channels(32)
-            .with_in_channels(12)
-            .with_value_hidden(64)
-            .init(&self.device);
-        self.board.clear();
-        self.board.push(Board{cells: vec![0; (size) * (size)]});
-        self.white_capture = 0;
-        self.black_capture = 0;
-    }
-    
     pub fn make_move(&mut self, x: u8, y: u8, colour: &str) {
         let stone_value = if colour.to_lowercase() == "b" || colour.to_lowercase() == "black" { 1 } else { 2 };
         let last_index = self.last_ind();
@@ -95,6 +109,39 @@ impl EngineStructs{
         }
         self.board.push(next_board);
         self.resolve_captures(colour);
+    }
+
+    fn test_liberties(&mut self, x: usize, y: usize, my_colour: u8, visited: &mut Vec<(u8, u8)>) -> bool{
+
+        if self.get(self.last_ind(), y as usize, x as usize) == 0{
+            return true;
+        }
+
+        if self.get(self.last_ind(), y as usize, x as usize) != my_colour{
+            return false;
+        }
+        visited.push((x as u8, y as u8));
+        let mut left_res:bool = false;
+        let mut right_res:bool = false;
+        let mut up_res:bool = false;
+        let mut down_res:bool = false;
+        
+        if my_colour == self.get(self.last_ind(), y as usize, x as usize){
+            if y > 0 && !visited.contains(&(x as u8, y as u8-1)){
+                up_res = self.test_liberties(x as usize, y as usize-1, my_colour, visited);
+            }
+            if y < self.size-1 && !visited.contains(&(x as u8, y as u8+1)){
+                down_res = self.test_liberties(x as usize, y as usize+1, my_colour, visited);
+            }
+            if x > 0 && !visited.contains(&(x as u8-1, y as u8)){
+                left_res = self.test_liberties(x as usize-1, y as usize, my_colour, visited);
+            }
+            if x < self.size-1 && !visited.contains(&(x as u8+1, y as u8)){
+                right_res = self.test_liberties(x as usize+1, y as usize, my_colour, visited);
+            }
+
+        }
+        left_res || right_res || up_res || down_res
     }
 
     pub fn resolve_captures(&mut self,colour:&str){
@@ -144,37 +191,9 @@ impl EngineStructs{
         
     }
 
-    fn test_liberties(&mut self, x: usize, y: usize, my_colour: u8, visited: &mut Vec<(u8, u8)>) -> bool{
-
-        if self.get(self.last_ind(), y as usize, x as usize) == 0{
-            return true;
-        }
-
-        if self.get(self.last_ind(), y as usize, x as usize) != my_colour{
-            return false;
-        }
-        visited.push((x as u8, y as u8));
-        let mut left_res:bool = false;
-        let mut right_res:bool = false;
-        let mut up_res:bool = false;
-        let mut down_res:bool = false;
-        
-        if my_colour == self.get(self.last_ind(), y as usize, x as usize){
-            if y > 0 && !visited.contains(&(x as u8, y as u8-1)){
-                up_res = self.test_liberties(x as usize, y as usize-1, my_colour, visited);
-            }
-            if y < self.size-1 && !visited.contains(&(x as u8, y as u8+1)){
-                down_res = self.test_liberties(x as usize, y as usize+1, my_colour, visited);
-            }
-            if x > 0 && !visited.contains(&(x as u8-1, y as u8)){
-                left_res = self.test_liberties(x as usize-1, y as usize, my_colour, visited);
-            }
-            if x < self.size-1 && !visited.contains(&(x as u8+1, y as u8)){
-                right_res = self.test_liberties(x as usize+1, y as usize, my_colour, visited);
-            }
-
-        }
-        left_res || right_res || up_res || down_res
+    pub fn clear(&mut self){
+        self.white_capture = 0;
+        self.black_capture = 0;
+        self.board = vec![Board{cells: vec![0; self.size*self.size]}]
     }
 }
- 

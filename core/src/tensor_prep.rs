@@ -3,30 +3,30 @@ use crate::engine_structs::EngineStructs;
 
 pub fn is_legal_move(obj: &EngineStructs, x: u8, y: u8, colour: &str) -> bool {
     // Check if the board is empty
-    if obj.board.is_empty() {
+    if obj.board_info.board.is_empty() {
         return false;
     }
-    let size = obj.size;
+    let size = obj.board_info.size;
 
     // Check if the coordinates are within bounds and the position is empty
     if x >= size as u8 || y >= size as u8 {
         return false;
     }
-    let last_idx = obj.last_ind();
-    if obj.get(last_idx, y as usize, x as usize) != 0 {
+    let last_idx = obj.board_info.last_ind();
+    if obj.board_info.get(last_idx, y as usize, x as usize) != 0 {
         return false;
     }
     // Check if the move is a suicide move
-    let mut temp_obj = obj.clone();
-    let enemy_captures = if colour.to_lowercase() == "b" || colour.to_lowercase() == "black" { temp_obj.black_capture } else { temp_obj.white_capture };
-    temp_obj.make_move(x,y,colour);
-    let new_enemy_captures = if colour.to_lowercase() == "b" || colour.to_lowercase() == "black" { temp_obj.black_capture } else { temp_obj.white_capture };
+    let mut temp_info = obj.board_info.clone();
+    let enemy_captures = if colour.to_lowercase() == "b" || colour.to_lowercase() == "black" { temp_info.black_capture } else { temp_info.white_capture };
+    temp_info.make_move(x,y,colour);
+    let new_enemy_captures = if colour.to_lowercase() == "b" || colour.to_lowercase() == "black" { temp_info.black_capture } else { temp_info.white_capture };
     if enemy_captures < new_enemy_captures {
         return false;
     }
 
     //Check if the position repeating itself
-    if obj.board.contains(&temp_obj.board[temp_obj.last_ind()]) {
+    if obj.board_info.board.contains(&temp_info.board[temp_info.last_ind()]) {
         return false;
     }
     true
@@ -82,22 +82,22 @@ pub fn rotation(data: Vec<f32>, channels: usize, size: usize,rotation: &u8) -> V
 //Translates the last boardstate to vector, which will go to network input
 pub fn get_net_input(obj: &EngineStructs,sym: &u8) -> Vec<f32> {
     let channels: usize = 12;
-    let size: usize = obj.size;
+    let size: usize = obj.board_info.size;
     let mut data: Vec<f32> = Vec::with_capacity(channels * size * size);
     //first 8 planes are the last 4 moves
     for i in 0..4 as u16 {
 
-        let len:usize = obj.last_ind();
+        let len:usize = obj.board_info.last_ind();
         let mut black_stones: Vec<u8> = vec![0; size * size];
         let mut white_stones: Vec<u8> = vec![0; size * size];
         let current_board_ind = if len >= i as usize { len - i as usize } else { 0 };
         for j in 0..size {
             for k in 0..size {
-                if obj.get(current_board_ind, j, k) == 2{
+                if obj.board_info.get(current_board_ind, j, k) == 2{
                     white_stones[j * size + k] = 1;
                     black_stones[j * size + k] = 0;
                 }
-                else if obj.get(current_board_ind, j, k) == 1{
+                else if obj.board_info.get(current_board_ind, j, k) == 1{
                     white_stones[j * size + k] = 0;
                     black_stones[j * size + k] = 1;
                 }
@@ -117,11 +117,11 @@ pub fn get_net_input(obj: &EngineStructs,sym: &u8) -> Vec<f32> {
         }
     }
     //9th plane for the komi value, normalized by 15.0 
-    let mut komi_plane = vec![obj.komi/15.0; size * size];
+    let mut komi_plane = vec![obj.board_info.komi/15.0; size * size];
     data.append(&mut komi_plane);
     //10th plane for my colour, 1 for black, 0 for white
     let mut color_plane = vec![];
-    let len:u16 = obj.board.len() as u16;
+    let len:u16 = obj.board_info.board.len() as u16;
     if len % 2 == 1{
         color_plane = vec![1.0; size * size];
     }
@@ -146,12 +146,12 @@ pub fn get_net_input(obj: &EngineStructs,sym: &u8) -> Vec<f32> {
     let enemy_stone = if len % 2 == 1 { 2 } else { 1 }; // 1=black, 2=white
     let mut last_enemy_move = vec![0.0; size * size];
 
-    if obj.board.len() >= 2 {
-        let previous_board_ind = obj.last_ind() - 1;
-        let current_board_ind = obj.last_ind();
+    if obj.board_info.board.len() >= 2 {
+        let previous_board_ind = obj.board_info.last_ind() - 1;
+        let current_board_ind = obj.board_info.last_ind();
         for y in 0..size {
             for x in 0..size {
-                if obj.get(previous_board_ind, y, x) == 0 && obj.get(current_board_ind, y, x) == enemy_stone {
+                if obj.board_info.get(previous_board_ind, y, x) == 0 && obj.board_info.get(current_board_ind, y, x) == enemy_stone {
                     last_enemy_move[y * size + x] = 1.0;
                 }
             }
@@ -171,7 +171,7 @@ pub fn get_policy_output(x:u8,y:u8,size:usize,sum:&u8) -> usize{
 }
 
 pub fn get_value_output(is_black_won:bool, obj: &EngineStructs) -> f32{
-    if (obj.board.len() % 2) as u8 == !is_black_won as u8{
+    if (obj.board_info.board.len() % 2) as u8 == !is_black_won as u8{
         return 1 as f32;
     }
     -1 as f32

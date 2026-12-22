@@ -19,7 +19,7 @@ pub fn count_files_in_dir(dir_name: &str,size:usize) -> u32{
 
 //Loads moves from sgf
 pub fn game_data_from_sgf(obj: &EngineStructs,is_black_won: &mut bool, id: u32,folder: &str) -> Result<Vec<(String,u8,u8)>, Box<dyn Error>> {
-    let text = fs::read_to_string(format!("{}/{}x{}/{}.sgf",folder,obj.size,obj.size,id))?;
+    let text = fs::read_to_string(format!("{}/{}x{}/{}.sgf",folder,obj.board_info.size,obj.board_info.size,id))?;
     let collection = parse(&text)?;
 
     let mut result: Option<bool> = None;

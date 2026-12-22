@@ -80,7 +80,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                 if data.len() >= 2{
                     match data[1].parse::<f32>() {
                         Ok(number) => {
-                            obj.komi = number;
+                            obj.board_info.komi = number;
                             println!("=");
                         }
                         Err(_) => {

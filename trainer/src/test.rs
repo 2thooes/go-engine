@@ -6,11 +6,10 @@ use crate::functions::{count_files_in_dir,game_data_from_sgf};
 use crate::samples::{Sample,Samples};
 
 pub fn test(obj: &mut EngineStructs) -> (f32,f32){
-    let files_amount = count_files_in_dir("testing_data",obj.size);
+    let files_amount = count_files_in_dir("testing_data",obj.board_info.size);
     let mut samples: Samples = Default::default();
     for i in 1..=files_amount{
-        obj.board.clear();
-        obj.board.push(Board{cells: vec![0; (obj.size) * (obj.size)]});
+        obj.board_info.clear();
         println!("{}",i);
         let mut is_black_won = true; 
         let turns = game_data_from_sgf(obj,&mut is_black_won,i,"testing_data");
@@ -22,7 +21,7 @@ pub fn test(obj: &mut EngineStructs) -> (f32,f32){
                     .collect();
                 for i in moves{
                     let input: Vec<f32> = get_net_input(obj,&1);
-                    let target_policy: usize = get_policy_output(i.1,i.2,obj.size,&1);
+                    let target_policy: usize = get_policy_output(i.1,i.2,obj.board_info.size,&1);
                     let target_value: f32 = get_value_output(is_black_won,obj);
 
                     let sample = Sample{
@@ -32,7 +31,7 @@ pub fn test(obj: &mut EngineStructs) -> (f32,f32){
 
                     samples.put(sample);
 
-                    obj.make_move(i.1, i.2, &i.0);
+                    obj.board_info.make_move(i.1, i.2, &i.0);
                     
                 }
             }
@@ -40,12 +39,12 @@ pub fn test(obj: &mut EngineStructs) -> (f32,f32){
         }
     }
     let first: Vec<_> = samples.array.drain(0..samples.len()).collect();
-    let input_tensor = samples.get_input_tensor(&first,obj.size,&obj.device);
+    let input_tensor = samples.get_input_tensor(&first,obj.board_info.size,&obj.device);
     let a:Tensor<2>;
     let b:Tensor<2>;
     (a,b) = obj.net.forward(&input_tensor);
 
-    let pt = samples.get_policy_tensor(&first, obj.size, &obj.device);
+    let pt = samples.get_policy_tensor(&first, obj.board_info.size, &obj.device);
     let vt = samples.get_value_tensor(&first, &obj.device);
 
     let policy_error: Tensor<1>;

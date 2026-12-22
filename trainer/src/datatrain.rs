@@ -15,7 +15,7 @@ pub fn data_train(obj: &mut EngineStructs,epoch: u64) -> (f32,f32){
     let mut policy_err: Vec<f32> = vec![];
     let mut value_err: Vec<f32> = vec![];
 
-    let files_amount = count_files_in_dir("training_data",obj.size);
+    let files_amount = count_files_in_dir("training_data",obj.board_info.size);
 
     let mut samples: Samples = Default::default();
     for epoch_idx in 0..epoch{
@@ -34,7 +34,7 @@ pub fn data_train(obj: &mut EngineStructs,epoch: u64) -> (f32,f32){
                     for i in moves{
                         let sum = rand::random_range(1..=8);
                         let input: Vec<f32> = get_net_input(obj,&sum);
-                        let target_policy: usize = get_policy_output(i.1,i.2,obj.size,&sum);
+                        let target_policy: usize = get_policy_output(i.1,i.2,obj.board_info.size,&sum);
                         let target_value: f32 = get_value_output(is_black_won,obj);
 
                         let sample = Sample{
@@ -44,7 +44,7 @@ pub fn data_train(obj: &mut EngineStructs,epoch: u64) -> (f32,f32){
 
                         samples.put(sample);
 
-                        obj.make_move(i.1, i.2, &i.0);
+                        obj.board_info.make_move(i.1, i.2, &i.0);
                         
                     }
                 }
@@ -56,12 +56,12 @@ pub fn data_train(obj: &mut EngineStructs,epoch: u64) -> (f32,f32){
                 while samples.len() >= 128 {
                     //println!("Games data collected, learning time");
                     let first: Vec<_> = samples.array.drain(0..128).collect();
-                    let input_tensor = samples.get_input_tensor(&first,obj.size,&obj.device);
+                    let input_tensor = samples.get_input_tensor(&first,obj.board_info.size,&obj.device);
                     let a:Tensor<2>;
                     let b:Tensor<2>;
                     (a,b) = net.forward(&input_tensor);
 
-                    let pt = samples.get_policy_tensor(&first, obj.size, &obj.device);
+                    let pt = samples.get_policy_tensor(&first, obj.board_info.size, &obj.device);
                     let vt = samples.get_value_tensor(&first, &obj.device);
 
                     let policy_error: Tensor<1>;

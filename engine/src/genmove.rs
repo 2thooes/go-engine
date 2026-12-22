@@ -51,13 +51,13 @@ pub fn genmove(obj: &mut EngineStructs, data:Vec<&str>){
         return;
     }
 
-    if (obj.board.len() % 2) as u8 == !(["b","black"].contains(&colour)) as u8{
-        let last_board = obj.board.last().clone();
-        obj.board.push(last_board.unwrap().clone());
+    if (obj.board_info.board.len() % 2) as u8 == !(["b","black"].contains(&colour)) as u8{
+        let last_board = obj.board_info.board.last().clone();
+        obj.board_info.board.push(last_board.unwrap().clone());
         println!("autopass");
     }
     let data = get_net_input(obj,&1);
-    let size = obj.size;
+    let size = obj.board_info.size;
     let channels = data.len() / (size * size);
     let input_tensor = Tensor::<4>::from_data(TensorData::new(data, [1, channels, size, size]),&obj.device);
     let policy: Tensor<2>;
@@ -72,7 +72,7 @@ pub fn genmove(obj: &mut EngineStructs, data:Vec<&str>){
 
      let pass_idx = size * size;
 
-    let temperature: f32 = if obj.board.len() < 12 { 0.8 } else { 0.2 };
+    let temperature: f32 = if obj.board_info.board.len() < 12 { 0.8 } else { 0.2 };
     let top_k: usize = 4;
 
     // candidates for move
@@ -103,11 +103,11 @@ pub fn genmove(obj: &mut EngineStructs, data:Vec<&str>){
     };
 
     let coord:String = if mv == pass_idx {
-        obj.make_move(99,99,&colour_owned);
+        obj.board_info.make_move(99,99,&colour_owned);
         "pass".to_string()
     } else {
         let letter = "ABCDEFGHJKLMNOPQRST".chars().nth(mv % size).unwrap();
-        obj.make_move((mv%size) as u8,(mv/size) as u8,&colour_owned);
+        obj.board_info.make_move((mv%size) as u8,(mv/size) as u8,&colour_owned);
         format!("{}{}", letter, size - mv / size)
     };
 

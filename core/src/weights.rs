@@ -38,7 +38,7 @@ pub fn weights_path(size: usize) -> Option<PathBuf> {
 pub fn save_weight(obj: &mut EngineStructs) {
     eprintln!("Save");
 
-    let path = format!("weights/net_{}x{}.bpk", obj.size, obj.size);
+    let path = format!("weights/net_{}x{}.bpk", obj.board_info.size, obj.board_info.size);
     std::fs::create_dir_all("weights").expect("failed to create weights dir");
     let _ = std::fs::remove_file(&path);
 
@@ -51,13 +51,13 @@ pub fn save_weight(obj: &mut EngineStructs) {
 
 //Loads the weights from bpk
 pub fn load_weight(obj: &mut EngineStructs) -> Result<(), String> {
-    let path = weights_path(obj.size).ok_or_else(|| {
-        let tried = weights_candidates(obj.size)
+    let path = weights_path(obj.board_info.size).ok_or_else(|| {
+        let tried = weights_candidates(obj.board_info.size)
             .iter()
             .map(|p| format!("  {}", p.display()))
             .collect::<Vec<_>>()
             .join("\n");
-        format!("no weights file for {0}x{0}, tried:\n{1}", obj.size, tried)
+        format!("no weights file for {0}x{0}, tried:\n{1}", obj.board_info.size, tried)
     })?;
 
     let mut store = BurnpackStore::from_file(path.clone());
