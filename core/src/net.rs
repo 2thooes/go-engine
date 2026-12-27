@@ -18,7 +18,6 @@ pub struct Net {
     pub conv2: Conv2d,
     pub conv3: Conv2d,
     pub conv4: Conv2d,
-    pub conv5: Conv2d,
     pub policy_fc: Linear,
     pub value_fc1: Linear,
     pub value_fc2: Linear,
@@ -40,7 +39,6 @@ impl Net {
         let x = self.act.forward(self.conv2.forward(x));
         let x = self.act.forward(self.conv3.forward(x));
         let x = self.act.forward(self.conv4.forward(x));
-        let x = self.act.forward(self.conv5.forward(x));
 
         let flat = x.reshape([batch, self.channels * self.size * self.size]);
         let policy_logits = self.policy_fc.forward(flat.clone());
@@ -78,7 +76,7 @@ impl Net {
     pub fn new_board(size: usize, device: Device) -> Net{
         let net = NetConfig::new()
             .with_size(size)
-            .with_in_channels(12)
+            .with_in_channels(14)
             .with_channels(32)
             .init(&device);
         net

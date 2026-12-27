@@ -17,7 +17,7 @@ pub struct NetConfig {
     pub channels: usize,
     #[config(default = 19)]
     pub size: usize,
-    #[config(default = 12)]
+    #[config(default = 14)]
     pub in_channels: usize,
     #[config(default = 64)]
     pub value_hidden: usize,
@@ -41,7 +41,6 @@ impl NetConfig {
             conv2: conv(c, c),
             conv3: conv(c, c),
             conv4: conv(c, c),
-            conv5: conv(c, c),
             policy_fc: LinearConfig::new(flat_dim, n * n + 1).init(device),
             value_fc1: LinearConfig::new(flat_dim, self.value_hidden).init(device),
             value_fc2: LinearConfig::new(self.value_hidden, 1).init(device),

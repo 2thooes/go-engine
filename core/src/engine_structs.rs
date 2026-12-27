@@ -30,7 +30,7 @@ impl Default for EngineStructs{
         Self{
             net: NetConfig::new()
                 .with_size(19)
-                .with_in_channels(12)
+                .with_in_channels(14)
                 .with_channels(32)
                 .init(&device),
             device,
@@ -64,7 +64,7 @@ impl EngineStructs{
         self.net = NetConfig::new()
             .with_size(new_size)
             .with_channels(32)
-            .with_in_channels(12)
+            .with_in_channels(14)
             .with_value_hidden(64)
             .init(&self.device);
 
@@ -77,7 +77,7 @@ impl EngineStructs{
         self.net = NetConfig::new()
             .with_size(self.board_info.size)
             .with_channels(32)
-            .with_in_channels(12)
+            .with_in_channels(14)
             .with_value_hidden(64)
             .init(&self.device);
         self.board_info.clear();
@@ -144,52 +144,57 @@ impl BoardInfo {
         left_res || right_res || up_res || down_res
     }
 
-    pub fn resolve_captures(&mut self,colour:&str){
-        let mut enemy_kill = false;
-        let my_num = if colour.to_lowercase() == "b" || colour.to_lowercase() == "black" { 1 } else { 2 };
-        let last_idx = self.last_ind();
-        let enemy_num = if colour.to_lowercase() == "b" || colour.to_lowercase() == "black" { 2 } else { 1 };
-        
-        let mut visited_stones = Vec::<(u8,u8)>::new();
-        for y in 0..self.size{
-            for x in 0..self.size{
-                if self.get(last_idx, y as usize, x as usize) == enemy_num{
-                    if !self.test_liberties(x as usize, y as usize, enemy_num, &mut visited_stones){
-                        enemy_kill = true;
-                        for i in &visited_stones{
-                            self.put(last_idx, i.1 as usize, i.0 as usize, 0);
-                            if enemy_num == 1{
-                                self.black_capture += 1;
-                            }else{
-                                self.white_capture += 1;
-                            }
-                        }
+ pub fn resolve_captures(&mut self, colour: &str) {
+    let is_black = colour.eq_ignore_ascii_case("b") || colour.eq_ignore_ascii_case("black");
+    let my_num: u8 = if is_black { 1 } else { 2 };
+    let enemy_num: u8 = if is_black { 2 } else { 1 };
+    let last_idx = self.last_ind();
+
+    let mut enemy_kill = false;
+    let mut visited = Vec::<(u8, u8)>::new();
+
+    for y in 0..self.size {
+        for x in 0..self.size {
+            if self.get(last_idx, y, x) == enemy_num {
+                if !self.test_liberties(x, y, enemy_num, &mut visited) {
+                    enemy_kill = true;
+                    let killed = visited.len() as i16;
+                    for &(vx, vy) in &visited {
+                        self.put(last_idx, vy as usize, vx as usize, 0);
                     }
-                    visited_stones.clear();
-                }
-            }
-        }
-        if !enemy_kill{
-            for y in 0..self.size{
-                for x in 0..self.size{
-                    if self.get(last_idx, y as usize, x as usize) == my_num{
-                        if !self.test_liberties(x as usize, y as usize, my_num, &mut visited_stones){
-                            for i in &visited_stones{
-                                self.put(last_idx, i.1 as usize, i.0 as usize, 0);
-                                if my_num == 1{
-                                    self.black_capture += 1;
-                                }else{
-                                    self.white_capture += 1;
-                                }
-                            }
-                        }
-                        visited_stones.clear();
+                    if is_black {
+                        self.black_capture += killed;
+                    } else {
+                        self.white_capture += killed;
                     }
                 }
+                visited.clear();
             }
         }
-        
     }
+
+    if !enemy_kill {
+        for y in 0..self.size {
+            for x in 0..self.size {
+                if self.get(last_idx, y, x) == my_num {
+                    if !self.test_liberties(x, y, my_num, &mut visited) {
+                        let killed = visited.len() as i16;
+                        for &(vx, vy) in &visited {
+                            self.put(last_idx, vy as usize, vx as usize, 0);
+                        }
+                        if is_black {
+                            self.white_capture += killed;
+                        } else {
+                            self.black_capture += killed;
+                        }
+                    }
+                    visited.clear();
+                }
+            }
+        }
+    }
+}
+
 
     pub fn clear(&mut self){
         self.white_capture = 0;

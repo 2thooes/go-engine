@@ -21,7 +21,7 @@ pub fn is_legal_move(obj: &EngineStructs, x: u8, y: u8, colour: &str) -> bool {
     let enemy_captures = if colour.to_lowercase() == "b" || colour.to_lowercase() == "black" { temp_info.black_capture } else { temp_info.white_capture };
     temp_info.make_move(x,y,colour);
     let new_enemy_captures = if colour.to_lowercase() == "b" || colour.to_lowercase() == "black" { temp_info.black_capture } else { temp_info.white_capture };
-    if enemy_captures < new_enemy_captures {
+    if enemy_captures > new_enemy_captures {
         return false;
     }
 
@@ -81,7 +81,11 @@ pub fn rotation(data: Vec<f32>, channels: usize, size: usize,rotation: &u8) -> V
 
 //Translates the last boardstate to vector, which will go to network input
 pub fn get_net_input(obj: &EngineStructs,sym: &u8) -> Vec<f32> {
-    let channels: usize = 12;
+    let len:u16 = obj.board_info.board.len() as u16;
+    let is_black = len % 2 == 1;
+    let my_colour = if is_black { "b" } else { "w" };
+    let enemy_colour = if is_black { "w" } else { "b" };
+    let channels: usize = 14;
     let size: usize = obj.board_info.size;
     let mut data: Vec<f32> = Vec::with_capacity(channels * size * size);
     //first 8 planes are the last 4 moves
@@ -121,7 +125,7 @@ pub fn get_net_input(obj: &EngineStructs,sym: &u8) -> Vec<f32> {
     data.append(&mut komi_plane);
     //10th plane for my colour, 1 for black, 0 for white
     let mut color_plane = vec![];
-    let len:u16 = obj.board_info.board.len() as u16;
+
     if len % 2 == 1{
         color_plane = vec![1.0; size * size];
     }
@@ -130,7 +134,7 @@ pub fn get_net_input(obj: &EngineStructs,sym: &u8) -> Vec<f32> {
     }
     data.append(&mut color_plane);
     //11th plane for legal moves, 1 for legal, 0 for illegal
-    let my_colour = if len % 2 == 1 { "b" } else { "w" };
+    
     for y in 0..size as u8 {
         for x in 0..size as u8 {
             if is_legal_move(obj, x, y, my_colour) {
@@ -157,8 +161,56 @@ pub fn get_net_input(obj: &EngineStructs,sym: &u8) -> Vec<f32> {
             }
         }
     }
-
     data.append(&mut last_enemy_move);
+    //13th plane for placements,which can kill any enemy group
+    //14th plane for placements,which can kill my group
+    let mut dangers_to_enemy = vec![0.0; size * size];
+    let mut dangers_to_me = vec![0.0; size * size];
+    for y in 0..size {
+        for x in 0..size{
+            let enemy_is_white = enemy_colour.eq_ignore_ascii_case("w") || enemy_colour.eq_ignore_ascii_case("white");
+            let my_is_white = my_colour.eq_ignore_ascii_case("w") || my_colour.eq_ignore_ascii_case("white");
+
+            if is_legal_move(obj, x as u8, y as u8, my_colour) {
+                let mut temp = obj.clone();
+                temp.board_info.make_move(x as u8, y as u8, my_colour);
+                let captured_enemy = if !enemy_is_white {
+                    temp.board_info.white_capture > obj.board_info.white_capture
+                } else {
+                    temp.board_info.black_capture > obj.board_info.black_capture
+                };
+                if captured_enemy {
+                    dangers_to_enemy[y * size + x] = 1.0;
+                }
+            }
+
+            if is_legal_move(obj, x as u8, y as u8, enemy_colour) {
+                let mut temp = obj.clone();
+                temp.board_info.make_move(x as u8, y as u8, enemy_colour);
+                let captured_me = if !my_is_white {
+                    temp.board_info.white_capture > obj.board_info.white_capture
+                } else {
+                    temp.board_info.black_capture > obj.board_info.black_capture
+                };
+                if captured_me {
+                    dangers_to_me[y * size + x] = 1.0;
+                }
+            }
+        }
+    }
+    data.append(&mut dangers_to_enemy);
+    data.append(&mut dangers_to_me);
+
+    /*for i in 0..14{
+        for y in 0..size{
+            for x in 0..size{
+                print!(" {} ",data[i*size*size + y*size + x]);
+            }
+            println!();
+        }
+        println!();
+    }*/
+
     rotation(data,channels,size,sym)
 }
 
