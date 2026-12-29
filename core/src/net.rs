@@ -14,19 +14,19 @@ use crate::net_config::NetConfig;
 
 #[derive(Module, Debug)]
 pub struct Net {
-    pub conv1: Conv2d,
-    pub conv2: Conv2d,
-    pub conv3: Conv2d,
-    pub conv4: Conv2d,
-    pub policy_fc: Linear,
-    pub value_fc1: Linear,
-    pub value_fc2: Linear,
+    pub conv1: Conv2d,//First convolutional layer
+    pub conv2: Conv2d,//Second convolutional layer
+    pub conv3: Conv2d,//Third convolutional layer
+    pub conv4: Conv2d,//Fourth convolutional layer
+    pub policy_fc: Linear,//Linear layer for policy output with size = size^2 + 1
+    pub value_fc1: Linear,//First linear value layer
+    pub value_fc2: Linear,//Second linear value layer
     pub act: Relu,
     pub tanh: Tanh,
     #[module(skip)]
-    pub channels: usize,
+    pub channels: usize, //amount of channels
     #[module(skip)]
-    pub size: usize,
+    pub size: usize,//size of the board
 }
 
 impl Net {

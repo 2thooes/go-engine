@@ -7,7 +7,7 @@ use crate::genmove::genmove;
 
 pub fn gtp_loop(obj:&mut EngineStructs){
     loop{
-        let all_supported_commands = ["protocol_version","name","version","known_command","list_commands","quit","boardsize","clear_board","komi","play","genmove","showboard"];
+        let all_supported_commands = ["protocol_version","name","version","known_command","list_commands","quit","boardsize","clear_board","komi","play","genmove","reg_genmove","showboard"];
         let mut command = String::new();
         io::stdin()
             .read_line(&mut command)
@@ -29,7 +29,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
             }
             "version" => {
                 if data.len() == 1{
-                    println!("= 1.2.0");
+                    println!("= 1.2.1");
                 }
             }
             "known_command" => {
@@ -96,7 +96,16 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                 play(obj, data);
             }
             "genmove" => {
-                genmove(obj,data);
+                let mut x:u8 = 0;
+                let mut y:u8 = 0;
+                (x,y) = genmove(obj,&data);
+                if x != 228 && y != 228{
+                    let colour_owned = data[1].to_lowercase();
+                    obj.board_info.make_move(x,y,&colour_owned);
+                }
+            }
+            "reg_genmove" => {
+                genmove(obj,&data);
             }
             "showboard" => {
                 if data.len() == 1{

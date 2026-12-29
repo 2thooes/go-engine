@@ -144,56 +144,56 @@ impl BoardInfo {
         left_res || right_res || up_res || down_res
     }
 
- pub fn resolve_captures(&mut self, colour: &str) {
-    let is_black = colour.eq_ignore_ascii_case("b") || colour.eq_ignore_ascii_case("black");
-    let my_num: u8 = if is_black { 1 } else { 2 };
-    let enemy_num: u8 = if is_black { 2 } else { 1 };
-    let last_idx = self.last_ind();
+    pub fn resolve_captures(&mut self, colour: &str) {
+        let is_black = colour.eq_ignore_ascii_case("b") || colour.eq_ignore_ascii_case("black");
+        let my_num: u8 = if is_black { 1 } else { 2 };
+        let enemy_num: u8 = if is_black { 2 } else { 1 };
+        let last_idx = self.last_ind();
 
-    let mut enemy_kill = false;
-    let mut visited = Vec::<(u8, u8)>::new();
+        let mut enemy_kill = false;
+        let mut visited = Vec::<(u8, u8)>::new();
 
-    for y in 0..self.size {
-        for x in 0..self.size {
-            if self.get(last_idx, y, x) == enemy_num {
-                if !self.test_liberties(x, y, enemy_num, &mut visited) {
-                    enemy_kill = true;
-                    let killed = visited.len() as i16;
-                    for &(vx, vy) in &visited {
-                        self.put(last_idx, vy as usize, vx as usize, 0);
-                    }
-                    if is_black {
-                        self.black_capture += killed;
-                    } else {
-                        self.white_capture += killed;
-                    }
-                }
-                visited.clear();
-            }
-        }
-    }
-
-    if !enemy_kill {
         for y in 0..self.size {
             for x in 0..self.size {
-                if self.get(last_idx, y, x) == my_num {
-                    if !self.test_liberties(x, y, my_num, &mut visited) {
+                if self.get(last_idx, y, x) == enemy_num {
+                    if !self.test_liberties(x, y, enemy_num, &mut visited) {
+                        enemy_kill = true;
                         let killed = visited.len() as i16;
                         for &(vx, vy) in &visited {
                             self.put(last_idx, vy as usize, vx as usize, 0);
                         }
                         if is_black {
-                            self.white_capture += killed;
-                        } else {
                             self.black_capture += killed;
+                        } else {
+                            self.white_capture += killed;
                         }
                     }
                     visited.clear();
                 }
             }
         }
+
+        if !enemy_kill {
+            for y in 0..self.size {
+                for x in 0..self.size {
+                    if self.get(last_idx, y, x) == my_num {
+                        if !self.test_liberties(x, y, my_num, &mut visited) {
+                            let killed = visited.len() as i16;
+                            for &(vx, vy) in &visited {
+                                self.put(last_idx, vy as usize, vx as usize, 0);
+                            }
+                            if is_black {
+                                self.white_capture += killed;
+                            } else {
+                                self.black_capture += killed;
+                            }
+                        }
+                        visited.clear();
+                    }
+                }
+            }
+        }
     }
-}
 
 
     pub fn clear(&mut self){

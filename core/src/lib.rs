@@ -9,6 +9,3 @@ pub use crate::net::Net;
 pub use crate::net_config::NetConfig;
 pub use crate::engine_structs::EngineStructs;
 pub use crate::engine_structs::Board;
-
-
-

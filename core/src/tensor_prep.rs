@@ -59,7 +59,7 @@ pub fn rotation(data: Vec<f32>, channels: usize, size: usize,rotation: &u8) -> V
     let plane_size = size * size;
     debug_assert_eq!(data.len(), channels * plane_size);
 
-    if *rotation == 1 {
+    if *rotation == 1 {//If we have default rotation, we just dont nned to rotate
         return data;
     }
 

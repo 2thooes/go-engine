@@ -36,19 +36,19 @@ pub fn softmax(policy: Tensor<2>) -> Vec<f32> {
 }
 
 //Function that generates move
-pub fn genmove(obj: &mut EngineStructs, data:Vec<&str>){
+pub fn genmove(obj: &mut EngineStructs, data:&Vec<&str>) -> (u8,u8){
     let possible_colours = ["b", "w", "black", "white"];
 
-    if data.len() < 2 {
+    if data.len() < 2 {// Arguments restriction
         println!("? invalid color or");
-        return;
+        return (228,228);
     }
 
     let colour_owned = data[1].to_lowercase();
     let colour = colour_owned.as_str();
     if !possible_colours.contains(&colour) {
         println!("? invalid color");
-        return;
+        return (228,228);
     }
 
     if (obj.board_info.board.len() % 2) as u8 == !(["b","black"].contains(&colour)) as u8{
@@ -102,15 +102,6 @@ pub fn genmove(obj: &mut EngineStructs, data:Vec<&str>){
         chosen
     };
 
-    let coord:String = if mv == pass_idx {
-        obj.board_info.make_move(99,99,&colour_owned);
-        "pass".to_string()
-    } else {
-        let letter = "ABCDEFGHJKLMNOPQRST".chars().nth(mv % size).unwrap();
-        obj.board_info.make_move((mv%size) as u8,(mv/size) as u8,&colour_owned);
-        format!("{}{}", letter, size - mv / size)
-    };
-
     for y in 0..size {
         for x in 0..size {
             let idx = y * size + x;
@@ -126,5 +117,13 @@ pub fn genmove(obj: &mut EngineStructs, data:Vec<&str>){
         eprintln!("pass: {:.2}", pass_p * 100.0);
     }
     eprintln!("value:{}", value);
-    println!("= {}\n", coord);
+
+
+    if mv == pass_idx {
+        println!("= pass");
+        return (99,99);
+    } 
+    let letter = "ABCDEFGHJKLMNOPQRST".chars().nth(mv % size).unwrap();
+    println!("= {}{}", letter, size - mv / size);
+    ((mv%size) as u8,(mv/size) as u8)
 }
