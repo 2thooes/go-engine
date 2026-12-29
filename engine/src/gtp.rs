@@ -7,7 +7,7 @@ use crate::genmove::genmove;
 
 pub fn gtp_loop(obj:&mut EngineStructs){
     loop{
-        let all_supported_commands = ["protocol_version","name","version","known_command","list_commands","quit","boardsize","clear_board","komi","play","genmove","reg_genmove","showboard"];
+        let all_supported_commands = ["protocol_version","name","version","known_command","list_commands","quit","boardsize","clear_board","komi","get_komi","play","genmove","reg_genmove","showboard"];
         let mut command = String::new();
         io::stdin()
             .read_line(&mut command)
@@ -29,7 +29,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
             }
             "version" => { //Shows current version of the engine
                 if data.len() == 1{
-                    println!("= 1.2.2");
+                    println!("= 1.2.3");
                 }
             }
             "known_command" => { //Checks is the command supported by the engine
@@ -91,6 +91,9 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                 else {
                     println!("? komi not a float");
                 }
+            }
+            "get_komi" => {
+                println!("= {}",obj.board_info.komi);
             }
             "play" => { //Changing the board by making move
                 play(obj, data);
