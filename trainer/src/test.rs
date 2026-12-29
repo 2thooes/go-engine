@@ -1,7 +1,7 @@
 use burn::{
     prelude::*,
 };
-use go_core::{EngineStructs,Board,tensor_prep::{get_net_input,get_policy_output,get_value_output}};
+use go_core::{EngineStructs,tensor_prep::{get_net_input,get_policy_output,get_value_output}};
 use crate::functions::{count_files_in_dir,game_data_from_sgf};
 use crate::samples::{Sample,Samples};
 

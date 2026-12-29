@@ -17,22 +17,22 @@ pub fn gtp_loop(obj:&mut EngineStructs){
         data.retain(|s| !s.is_empty());
         if data.len()>0{
             match data[0]{
-            "protocol_version" => {
+            "protocol_version" => { //Shows the current protocol's version
                 if data.len() == 1{
                     println!("= 2");
                 }
             }
-            "name" => {
+            "name" => { //Shows the engine's name
                 if data.len() == 1{
                     println!("= testName");
                 }
             }
-            "version" => {
+            "version" => { //Shows current version of the engine
                 if data.len() == 1{
-                    println!("= 1.2.1");
+                    println!("= 1.2.2");
                 }
             }
-            "known_command" => {
+            "known_command" => { //Checks is the command supported by the engine
                 if data.len() == 2{
                     if all_supported_commands.contains(&data[1]){
                         println!("= true");
@@ -42,16 +42,16 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                     }
                 }
             }
-            "list_commands" => {
+            "list_commands" => { //Shows all the available commands
                     println!("= ");
                     for command in all_supported_commands{
                         println!("{}",command);
                     }
             }
-            "quit" => {
+            "quit" => { //Stops the program
                 break;
             }
-            "boardsize" => {
+            "boardsize" => { //Changes the boardsize 
                 if data.len() == 2{
                     match data[1].parse::<u8>() {
                         Ok(number) => {
@@ -71,12 +71,12 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                 }
                 
             }
-            "clear_board" => {
+            "clear_board" => {// Clears board
                 obj.clear();
                 let _ = weights::load_weight(obj);//I searched for this bug for 5 hours
                 println!("= ");
             }
-            "komi" => {
+            "komi" => { //Sets the komi
                 if data.len() >= 2{
                     match data[1].parse::<f32>() {
                         Ok(number) => {
@@ -92,22 +92,22 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                     println!("? komi not a float");
                 }
             }
-            "play" => {
+            "play" => { //Changing the board by making move
                 play(obj, data);
             }
-            "genmove" => {
-                let mut x:u8 = 0;
-                let mut y:u8 = 0;
+            "genmove" => { //Generates and makes move
+                let x:u8;
+                let y:u8;
                 (x,y) = genmove(obj,&data);
                 if x != 228 && y != 228{
                     let colour_owned = data[1].to_lowercase();
                     obj.board_info.make_move(x,y,&colour_owned);
                 }
             }
-            "reg_genmove" => {
+            "reg_genmove" => { //Generates move suggestion
                 genmove(obj,&data);
             }
-            "showboard" => {
+            "showboard" => { //Shows the board
                 if data.len() == 1{
                     showboard::show_board(obj);
                 }

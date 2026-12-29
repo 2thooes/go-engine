@@ -81,13 +81,14 @@ pub fn rotation(data: Vec<f32>, channels: usize, size: usize,rotation: &u8) -> V
 
 //Translates the last boardstate to vector, which will go to network input
 pub fn get_net_input(obj: &EngineStructs,sym: &u8) -> Vec<f32> {
+    let size: usize = obj.board_info.size;
+    let plane_size = size * size;
     let len:u16 = obj.board_info.board.len() as u16;
-    let is_black = len % 2 == 1;
+    let is_black:bool = len % 2 == 1;
     let my_colour = if is_black { "b" } else { "w" };
     let enemy_colour = if is_black { "w" } else { "b" };
     let channels: usize = 14;
-    let size: usize = obj.board_info.size;
-    let mut data: Vec<f32> = Vec::with_capacity(channels * size * size);
+    let mut data: Vec<f32> = Vec::with_capacity(channels * plane_size);
     //first 8 planes are the last 4 moves
     for i in 0..4 as u16 {
 
@@ -111,7 +112,7 @@ pub fn get_net_input(obj: &EngineStructs,sym: &u8) -> Vec<f32> {
                 }
             }
         }
-        if len % 2 == 0{
+        if is_black == false{
             data.extend(white_stones.iter().map(|&v| v as f32));
             data.extend(black_stones.iter().map(|&v| v as f32));
         }
@@ -121,16 +122,16 @@ pub fn get_net_input(obj: &EngineStructs,sym: &u8) -> Vec<f32> {
         }
     }
     //9th plane for the komi value, normalized by 15.0 
-    let mut komi_plane = vec![obj.board_info.komi/15.0; size * size];
+    let mut komi_plane = vec![obj.board_info.komi/15.0; plane_size];
     data.append(&mut komi_plane);
     //10th plane for my colour, 1 for black, 0 for white
     let mut color_plane = vec![];
 
-    if len % 2 == 1{
-        color_plane = vec![1.0; size * size];
+    if is_black == true{
+        color_plane = vec![1.0; plane_size];
     }
     else{
-        color_plane = vec![0.0; size * size];
+        color_plane = vec![0.0; plane_size];
     }
     data.append(&mut color_plane);
     //11th plane for legal moves, 1 for legal, 0 for illegal
@@ -147,8 +148,8 @@ pub fn get_net_input(obj: &EngineStructs,sym: &u8) -> Vec<f32> {
 
     //12th plane: enemy's last move.
     // The enemy stone is opposite to the colour whose turn it is now.
-    let enemy_stone = if len % 2 == 1 { 2 } else { 1 }; // 1=black, 2=white
-    let mut last_enemy_move = vec![0.0; size * size];
+    let enemy_stone = if is_black == true { 2 } else { 1 }; // 1=black, 2=white
+    let mut last_enemy_move = vec![0.0; plane_size];
 
     if obj.board_info.board.len() >= 2 {
         let previous_board_ind = obj.board_info.last_ind() - 1;
@@ -164,8 +165,8 @@ pub fn get_net_input(obj: &EngineStructs,sym: &u8) -> Vec<f32> {
     data.append(&mut last_enemy_move);
     //13th plane for placements,which can kill any enemy group
     //14th plane for placements,which can kill my group
-    let mut dangers_to_enemy = vec![0.0; size * size];
-    let mut dangers_to_me = vec![0.0; size * size];
+    let mut dangers_to_enemy = vec![0.0; plane_size];
+    let mut dangers_to_me = vec![0.0; plane_size];
     for y in 0..size {
         for x in 0..size{
             let enemy_is_white = enemy_colour.eq_ignore_ascii_case("w") || enemy_colour.eq_ignore_ascii_case("white");

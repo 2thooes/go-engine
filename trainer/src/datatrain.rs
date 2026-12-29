@@ -18,7 +18,7 @@ pub fn data_train(obj: &mut EngineStructs,epoch: u64) -> (f32,f32){
     let files_amount = count_files_in_dir("training_data",obj.board_info.size);
 
     let mut samples: Samples = Default::default();
-    for epoch_idx in 0..epoch{
+    for _epoch_idx in 0..epoch{
         for file_ind in 1..=files_amount{
             //println!("parsing: {}", file_ind);
             obj.clear();
