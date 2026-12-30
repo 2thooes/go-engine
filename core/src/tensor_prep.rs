@@ -202,7 +202,7 @@ pub fn get_net_input(obj: &EngineStructs,sym: &u8) -> Vec<f32> {
     data.append(&mut dangers_to_enemy);
     data.append(&mut dangers_to_me);
 
-    /*for i in 0..14{
+    for i in 0..14{
         for y in 0..size{
             for x in 0..size{
                 print!(" {} ",data[i*size*size + y*size + x]);
@@ -210,8 +210,7 @@ pub fn get_net_input(obj: &EngineStructs,sym: &u8) -> Vec<f32> {
             println!();
         }
         println!();
-    }*/
-
+    }
     rotation(data,channels,size,sym)
 }
 

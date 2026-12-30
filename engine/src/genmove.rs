@@ -70,7 +70,7 @@ pub fn genmove(obj: &mut EngineStructs, data:&Vec<&str>) -> (u8,u8){
         }
     }
 
-     let pass_idx = size * size;
+    let pass_idx = size * size;
 
     let temperature: f32 = if obj.board_info.board.len() < 12 { 0.8 } else { 0.2 };
     let top_k: usize = 4;

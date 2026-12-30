@@ -31,6 +31,7 @@ pub fn play(obj: &mut EngineStructs, data:Vec<&str>){
     if coord_lower == "pass" || coord_lower == "resign" { //manual pass check
         let last_board = obj.board_info.board.last().clone();
         obj.board_info.board.push(last_board.unwrap().clone());
+        obj.board_info.history.push(data[2].to_string().to_uppercase());
         println!("= ");
         return;
     }
@@ -38,7 +39,7 @@ pub fn play(obj: &mut EngineStructs, data:Vec<&str>){
     if is_auto_pass(obj,["b","black"].contains(&colour)){
         let last_board = obj.board_info.board.last().clone();
         obj.board_info.board.push(last_board.unwrap().clone());
-        println!("autopass");
+        //println!("autopass");
     }
 
     let first_coord_owned: String = coord_lower
@@ -60,6 +61,7 @@ pub fn play(obj: &mut EngineStructs, data:Vec<&str>){
 
     let y_coord = obj.board_info.size as u8 - coord_lower[1..].parse::<u8>().unwrap_or(0);
     if is_legal_move(&obj, x_coord, y_coord, colour) {
+        obj.board_info.history.push(data[2].to_string().to_uppercase());
         obj.board_info.make_move(x_coord, y_coord, colour);
         println!("= ");
     } else {

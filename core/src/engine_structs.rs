@@ -15,6 +15,7 @@ pub struct BoardInfo{
     pub komi: f32,
     pub white_capture: i16,
     pub black_capture: i16,
+    pub history: Vec<String>,
 }
 
 #[derive(Clone)]
@@ -39,7 +40,8 @@ impl Default for EngineStructs{
                 size: 19,
                 komi: 6.5,
                 white_capture: 0,
-                black_capture: 0,
+                black_capture: 0, 
+                history: vec![],
             }
         }
     }
@@ -53,6 +55,7 @@ impl Default for BoardInfo{
             komi: 6.5,
             white_capture: 0,
             black_capture: 0,
+            history: vec![],
         }
     }
 }
@@ -70,6 +73,7 @@ impl EngineStructs{
 
         self.board_info.size = new_size;
         self.board_info.clear();
+        self.board_info.history = vec![];
         
     }
     //Clears the board
@@ -109,6 +113,8 @@ impl BoardInfo {
         }
         self.board.push(next_board);
         self.resolve_captures(colour);
+
+        
     }
 
     fn test_liberties(&mut self, x: usize, y: usize, my_colour: u8, visited: &mut Vec<(u8, u8)>) -> bool{

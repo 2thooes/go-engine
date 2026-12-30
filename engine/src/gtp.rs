@@ -7,7 +7,7 @@ use crate::genmove::genmove;
 
 pub fn gtp_loop(obj:&mut EngineStructs){
     loop{
-        let all_supported_commands = ["protocol_version","name","version","known_command","list_commands","quit","boardsize","clear_board","komi","get_komi","play","genmove","reg_genmove","showboard"];
+        let all_supported_commands = ["protocol_version","name","version","known_command","list_commands","quit","boardsize","clear_board","komi","get_komi","play","genmove","reg_genmove","showboard","move_history"];
         let mut command = String::new();
         io::stdin()
             .read_line(&mut command)
@@ -29,7 +29,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
             }
             "version" => { //Shows current version of the engine
                 if data.len() == 1{
-                    println!("= 1.2.3");
+                    println!("= 1.2.4");
                 }
             }
             "known_command" => { //Checks is the command supported by the engine
@@ -105,6 +105,9 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                 if x != 228 && y != 228{
                     let colour_owned = data[1].to_lowercase();
                     obj.board_info.make_move(x,y,&colour_owned);
+                    let letter = "ABCDEFGHJKLMNOPQRST".chars().nth(x.into()).unwrap();
+                    let last_move = format!("{}{}",letter,y.to_string()); 
+                    obj.board_info.history.push(last_move);
                 }
             }
             "reg_genmove" => { //Generates move suggestion
@@ -113,6 +116,12 @@ pub fn gtp_loop(obj:&mut EngineStructs){
             "showboard" => { //Shows the board
                 if data.len() == 1{
                     showboard::show_board(obj);
+                }
+            }
+            "move_history" => {
+                print!("= ");
+                for turn in (0..obj.board_info.history.len()).rev(){
+                    println!("{}",obj.board_info.history[turn]);
                 }
             }
             _ => {
