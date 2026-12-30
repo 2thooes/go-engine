@@ -7,7 +7,7 @@ use crate::genmove::genmove;
 
 pub fn gtp_loop(obj:&mut EngineStructs){
     loop{
-        let all_supported_commands = ["protocol_version","name","version","known_command","list_commands","quit","boardsize","clear_board","komi","get_komi","play","genmove","reg_genmove","showboard","move_history"];
+        let all_supported_commands = ["boardsize","clear_board","genmove","get_komi","known_command","komi","list_commands","move_history","name","play","protocol_version","quit","reg_genmove","showboard","version"];
         let mut command = String::new();
         io::stdin()
             .read_line(&mut command)
@@ -17,40 +17,6 @@ pub fn gtp_loop(obj:&mut EngineStructs){
         data.retain(|s| !s.is_empty());
         if data.len()>0{
             match data[0]{
-            "protocol_version" => { //Shows the current protocol's version
-                if data.len() == 1{
-                    println!("= 2");
-                }
-            }
-            "name" => { //Shows the engine's name
-                if data.len() == 1{
-                    println!("= testName");
-                }
-            }
-            "version" => { //Shows current version of the engine
-                if data.len() == 1{
-                    println!("= 1.2.4");
-                }
-            }
-            "known_command" => { //Checks is the command supported by the engine
-                if data.len() == 2{
-                    if all_supported_commands.contains(&data[1]){
-                        println!("= true");
-                    }
-                    else{
-                        println!("= false");
-                    }
-                }
-            }
-            "list_commands" => { //Shows all the available commands
-                    println!("= ");
-                    for command in all_supported_commands{
-                        println!("{}",command);
-                    }
-            }
-            "quit" => { //Stops the program
-                break;
-            }
             "boardsize" => { //Changes the boardsize 
                 if data.len() == 2{
                     match data[1].parse::<u8>() {
@@ -68,13 +34,37 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                             println!("Err: argument must be a number");
                         }
                     }
-                }
-                
+                }   
             }
             "clear_board" => {// Clears board
                 obj.clear();
                 let _ = weights::load_weight(obj);//I searched for this bug for 5 hours
                 println!("= ");
+            }
+            "genmove" => { //Generates and makes move
+                let x:u8;
+                let y:u8;
+                (x,y) = genmove(obj,&data);
+                if x != 228 && y != 228{
+                    let colour_owned = data[1].to_lowercase();
+                    obj.board_info.make_move(x,y,&colour_owned);
+                    let letter = "ABCDEFGHJKLMNOPQRST".chars().nth(x.into()).unwrap();
+                    let last_move = format!("{}{}",letter,y.to_string()); 
+                    obj.board_info.history.push(last_move);
+                }
+            }
+            "get_komi" => {
+                println!("= {}",obj.board_info.komi);
+            }
+            "known_command" => { //Checks is the command supported by the engine
+                if data.len() == 2{
+                    if all_supported_commands.contains(&data[1]){
+                        println!("= true");
+                    }
+                    else{
+                        println!("= false");
+                    }
+                }
             }
             "komi" => { //Sets the komi
                 if data.len() >= 2{
@@ -92,24 +82,46 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                     println!("? komi not a float");
                 }
             }
-            "get_komi" => {
-                println!("= {}",obj.board_info.komi);
+            "list_commands" => { //Shows all the available commands
+                    println!("= ");
+                    for command in all_supported_commands{
+                        println!("{}",command);
+                    }
             }
+            "move_history" => {
+                print!("= ");
+                for turn in (0..obj.board_info.history.len()).rev(){
+                    println!("{}",obj.board_info.history[turn]);
+                }
+            }
+            "protocol_version" => { //Shows the current protocol's version
+                if data.len() == 1{
+                    println!("= 2");
+                }
+            }
+            "name" => { //Shows the engine's name
+                if data.len() == 1{
+                    println!("= testName");
+                }
+            }
+            "version" => { //Shows current version of the engine
+                if data.len() == 1{
+                    println!("= 1.2.4");
+                }
+            }
+            
+            
+            "quit" => { //Stops the program
+                break;
+            }
+            
+            
+            
+            
             "play" => { //Changing the board by making move
                 play(obj, data);
             }
-            "genmove" => { //Generates and makes move
-                let x:u8;
-                let y:u8;
-                (x,y) = genmove(obj,&data);
-                if x != 228 && y != 228{
-                    let colour_owned = data[1].to_lowercase();
-                    obj.board_info.make_move(x,y,&colour_owned);
-                    let letter = "ABCDEFGHJKLMNOPQRST".chars().nth(x.into()).unwrap();
-                    let last_move = format!("{}{}",letter,y.to_string()); 
-                    obj.board_info.history.push(last_move);
-                }
-            }
+            
             "reg_genmove" => { //Generates move suggestion
                 genmove(obj,&data);
             }
@@ -118,12 +130,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                     showboard::show_board(obj);
                 }
             }
-            "move_history" => {
-                print!("= ");
-                for turn in (0..obj.board_info.history.len()).rev(){
-                    println!("{}",obj.board_info.history[turn]);
-                }
-            }
+            
             _ => {
                 println!("Command not found");
             }
