@@ -7,7 +7,7 @@ use crate::genmove::genmove;
 
 pub fn gtp_loop(obj:&mut EngineStructs){
     loop{
-        let all_supported_commands = ["boardsize","clear_board","genmove","get_komi","known_command","komi","list_commands","move_history","name","play","protocol_version","quit","reg_genmove","showboard","version"];
+        let all_supported_commands = ["boardsize","clear_board","genmove","get_komi","known_command","komi","list_commands","move_history","name","play","protocol_version","query_boardsize","quit","reg_genmove","showboard","version"];
         let mut command = String::new();
         io::stdin()
             .read_line(&mut command)
@@ -94,34 +94,25 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                     println!("{}",obj.board_info.history[turn]);
                 }
             }
-            "protocol_version" => { //Shows the current protocol's version
-                if data.len() == 1{
-                    println!("= 2");
-                }
-            }
             "name" => { //Shows the engine's name
                 if data.len() == 1{
                     println!("= testName");
                 }
             }
-            "version" => { //Shows current version of the engine
-                if data.len() == 1{
-                    println!("= 1.2.4");
-                }
-            }
-            
-            
-            "quit" => { //Stops the program
-                break;
-            }
-            
-            
-            
-            
             "play" => { //Changing the board by making move
                 play(obj, data);
             }
-            
+            "protocol_version" => { //Shows the current protocol's version
+                if data.len() == 1{
+                    println!("= 2");
+                }
+            }
+            "query_boardsize" => {
+                println!("= {}",obj.board_info.size);
+            }            
+            "quit" => { //Stops the program
+                break;
+            }
             "reg_genmove" => { //Generates move suggestion
                 genmove(obj,&data);
             }
@@ -130,7 +121,11 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                     showboard::show_board(obj);
                 }
             }
-            
+            "version" => { //Shows current version of the engine
+                if data.len() == 1{
+                    println!("= 1.2.4");
+                }
+            }
             _ => {
                 println!("Command not found");
             }
