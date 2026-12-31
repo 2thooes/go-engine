@@ -1,13 +1,19 @@
 use std::io;
-use go_core::{EngineStructs,weights};
+use go_core::{
+    EngineStructs,
+    tensor_prep::is_legal_move,
+    weights,
+};
+
 
 use crate::showboard;
 use crate::play::play;
 use crate::genmove::genmove;
+use crate::data_to_coord;
 
 pub fn gtp_loop(obj:&mut EngineStructs){
     loop{
-        let all_supported_commands = ["boardsize","clear_board","genmove","get_komi","known_command","komi","list_commands","move_history","name","play","protocol_version","query_boardsize","quit","reg_genmove","showboard","version"];
+        let all_supported_commands = ["boardsize","clear_board","genmove","get_komi","is_legal","known_command","komi","list_commands","move_history","name","play","protocol_version","query_boardsize","quit","reg_genmove","showboard","version"];
         let mut command = String::new();
         io::stdin()
             .read_line(&mut command)
@@ -55,6 +61,20 @@ pub fn gtp_loop(obj:&mut EngineStructs){
             }
             "get_komi" => {
                 println!("= {}",obj.board_info.komi);
+            }
+            "is_legal" => {
+                let x:u8;
+                let y:u8;
+                let colour: String;
+                (colour,x,y) = data_to_coord(obj,&data);
+                let is_legal = is_legal_move(obj,x,y,colour.as_str());
+                if x == 69 || is_legal{
+                    println!("= 1");
+                }
+                if x == 228 || !is_legal{
+                    println!("= 0");
+                }
+
             }
             "known_command" => { //Checks is the command supported by the engine
                 if data.len() == 2{
