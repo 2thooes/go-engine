@@ -9,3 +9,4 @@ edition = "2021"
 [workspace.dependencies]
 burn = { version = "0.22.1", default-features = false }
 burn-store = { version = "0.22.1", default-features = false }
+toml = "0.8"

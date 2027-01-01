@@ -1,0 +1,10 @@
+
+input_channels = 14
+
+conv_channels = 32
+
+error_magic_number = 228
+
+success_magic_number = 69
+
+debug = true
