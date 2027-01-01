@@ -55,7 +55,8 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                     let colour_owned = data[1].to_lowercase();
                     obj.board_info.make_move(x,y,&colour_owned);
                     let letter = "ABCDEFGHJKLMNOPQRST".chars().nth(x.into()).unwrap();
-                    let last_move = format!("{}{}",letter,y.to_string()); 
+                    let colour = if colour_owned == "b" || colour_owned == "black" {"black"} else {"white"};
+                    let last_move = format!("{} {}{}",colour,letter,y.to_string()); 
                     obj.board_info.history.push(last_move);
                 }
             }

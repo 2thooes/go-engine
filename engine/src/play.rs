@@ -22,7 +22,9 @@ pub fn play(obj: &mut EngineStructs, data:Vec<&str>){
     if x_coord == 69 && y_coord == 69 { //manual pass check
         let last_board = obj.board_info.board.last().clone();
         obj.board_info.board.push(last_board.unwrap().clone());
-        obj.board_info.history.push(data[2].to_string().to_uppercase());
+        let colour = if data[1] == "b" || data[1] == "black" {"black"} else {"white"};
+        let last_move = format!("{} {}",colour,data[2].to_string().to_uppercase()); 
+        obj.board_info.history.push(last_move);
         println!("= ");
         return;
     }
@@ -40,7 +42,9 @@ pub fn play(obj: &mut EngineStructs, data:Vec<&str>){
 
     
     if is_legal_move(&obj, x_coord, y_coord, &colour) {
-        obj.board_info.history.push(data[2].to_string().to_uppercase());
+        let colour = if data[1] == "b" || data[1] == "black" {"black"} else {"white"};
+        let last_move = format!("{} {}",colour,data[2].to_string().to_uppercase()); 
+        obj.board_info.history.push(last_move);
         obj.board_info.make_move(x_coord, y_coord, &colour);
         println!("= ");
     } else {
