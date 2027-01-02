@@ -28,7 +28,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                 if data.len() == 2{
                     match data[1].parse::<u8>() {
                         Ok(number) => {
-                            if number == 19 || number == 13 || number == 9 {
+                            if number == CONFIG.big_board_size as u8 || number == CONFIG.middle_board_size as u8 || number == CONFIG.small_board_size as u8 {
                                 obj.change_size(number as usize);
                                 let _ = weights::load_weight(obj);
                                 println!("= ");
@@ -145,7 +145,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
             }
             "version" => { //Shows current version of the engine
                 if data.len() == 1{
-                    println!("= 1.2.4");
+                    println!("= 1.3.1");
                 }
             }
             _ => {

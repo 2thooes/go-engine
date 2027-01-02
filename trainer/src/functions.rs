@@ -1,6 +1,7 @@
 use go_core::{EngineStructs};
 use sgf_parse::go::{parse, Move, Prop};
 use std::{error::Error, fs};
+use crate::CONFIG;
 
 //counts amount of the files
 pub fn count_files_in_dir(dir_name: &str,size:usize) -> u32{
@@ -31,8 +32,8 @@ pub fn game_data_from_sgf(obj: &EngineStructs,is_black_won: &mut bool, id: u32,f
                 match prop {
                     Prop::B(Move::Move(p)) => moves.push(("B".to_string(),p.x,p.y)),
                     Prop::W(Move::Move(p)) => moves.push(("W".to_string(),p.x,p.y)),
-                    Prop::B(Move::Pass) => moves.push(("B".to_string(),99,99)),
-                    Prop::W(Move::Pass) => moves.push(("W".to_string(),99,99)),
+                    Prop::B(Move::Pass) => moves.push(("B".to_string(),CONFIG.pass_magic_number,CONFIG.pass_magic_number)),
+                    Prop::W(Move::Pass) => moves.push(("W".to_string(),CONFIG.pass_magic_number,CONFIG.pass_magic_number)),
                     Prop::RE(re) => {
                         let r = re.text.trim().to_uppercase();
                         if r.starts_with('B') {

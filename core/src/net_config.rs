@@ -6,7 +6,6 @@ use burn::{
         Relu,
         Tanh,
     },
-    prelude::*,
     tensor::Device,
 };
 use crate::net::Net;
@@ -14,13 +13,9 @@ use crate::CONFIG;
 
 #[derive(Debug)]
 pub struct NetConfig {
-    //#[config(default = 32)]
     pub channels: usize,
-    //#[config(default = 19)]
     pub size: usize,
-    //#[config(default = 14)]
     pub in_channels: usize,
-    //#[config(default = 64)]
     pub value_hidden: usize,
 }
 

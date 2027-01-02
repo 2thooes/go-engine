@@ -10,7 +10,12 @@ pub struct Config {
     pub conv_channels: usize, // Amount of convolutional channels for the neural network
     pub error_magic_number: u8, // Magic number used for error detection
     pub success_magic_number: u8, // Magic number used for success detection
+    pub pass_magic_number: u8, // Magic number used for pass move
+    pub top_k_value: usize, // Number of top moves to consider in move generation
     pub debug: bool, // Just debug flag
+    pub big_board_size: usize, // Size of the big board
+    pub middle_board_size: usize, // Size of the middle board
+    pub small_board_size: usize, // Size of the small board
 }
 
 // Default implementation for Config
@@ -19,9 +24,18 @@ impl Default for Config {
         Self {
             input_channels: 14,
             conv_channels: 32,
+            
             error_magic_number: 228,
             success_magic_number: 69,
+            pass_magic_number: 99,
+            
+            top_k_value: 4,
+            
             debug: false,
+
+            big_board_size: 19,
+            middle_board_size: 13,
+            small_board_size: 9,
         }
     }
 }

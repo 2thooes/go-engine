@@ -73,7 +73,7 @@ pub fn genmove(obj: &mut EngineStructs, data:&Vec<&str>) -> (u8,u8){
     let pass_idx = size * size;
 
     let temperature: f32 = if obj.board_info.board.len() < 12 { 0.8 } else { 0.2 };
-    let top_k: usize = 4;
+    let top_k: usize = CONFIG.top_k_value;
 
     // candidates for move
     let mut cand: Vec<(usize, f32)> = policy_data[..pass_idx]
@@ -121,7 +121,7 @@ pub fn genmove(obj: &mut EngineStructs, data:&Vec<&str>) -> (u8,u8){
 
     if mv == pass_idx {
         println!("= pass");
-        return (99,99);
+        return (CONFIG.pass_magic_number,CONFIG.pass_magic_number);
     } 
     let letter = "ABCDEFGHJKLMNOPQRST".chars().nth(mv % size).unwrap();
     println!("= {}{}", letter, size - mv / size);

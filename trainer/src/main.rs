@@ -1,4 +1,4 @@
-use go_core::{EngineStructs,Net,weights};
+use go_core::{EngineStructs,Net,weights,config::CONFIG};
 use std::path::PathBuf;
 
 mod cmd;
@@ -21,7 +21,7 @@ fn match_cmd(arguments: (String,String), obj: &mut EngineStructs){
     match arguments.0.as_str(){
         "boardsize" => {
             let size: usize = arguments.1.trim().parse().expect("expected a valid usize");
-            if size == 9 || size == 13 || size == 19{
+            if size == CONFIG.small_board_size || size == CONFIG.middle_board_size || size == CONFIG.big_board_size{
                 obj.net = Net::new_board(size,obj.device.clone());
                 obj.change_size(size);
                 weights(obj);

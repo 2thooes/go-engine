@@ -5,6 +5,15 @@ conv_channels = 32
 # magic numbers
 error_magic_number = 228
 success_magic_number = 69
+pass_magic_number = 99
 
 #debug variables
 debug = true
+
+#training variables
+top_k_value = 4
+
+#boardsizes
+big_board_size = 19
+middle_board_size = 13
+small_board_size = 9

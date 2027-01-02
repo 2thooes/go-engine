@@ -1,8 +1,7 @@
-
 use crate::net::Net;
 use crate::net_config::NetConfig;
-use crate::CONFIG;
 use burn::tensor::Device;
+use crate::CONFIG;
 
 #[derive(Debug, Clone, PartialEq,Eq)]
 pub struct Board{
@@ -33,8 +32,8 @@ impl Default for EngineStructs{
             net: NetConfig::default().init(&device),
             device,
             board_info: BoardInfo{
-                board:vec![Board{cells: vec![0; 19*19]}],
-                size: 19,
+                board:vec![Board{cells: vec![0; CONFIG.big_board_size * CONFIG.big_board_size]}],
+                size: CONFIG.big_board_size,
                 komi: 6.5,
                 white_capture: 0,
                 black_capture: 0, 
@@ -47,8 +46,8 @@ impl Default for EngineStructs{
 impl Default for BoardInfo{
     fn default() -> Self{
         Self{
-            board: vec![Board{cells: vec![0; 19*19]}],      
-            size: 19,
+            board: vec![Board{cells: vec![0; CONFIG.big_board_size * CONFIG.big_board_size]}],
+            size: CONFIG.big_board_size,
             komi: 6.5,
             white_capture: 0,
             black_capture: 0,

@@ -8,7 +8,6 @@ use burn::{
     prelude::*,
     tensor::activation,
 };
-use crate::CONFIG;
 use burn::optim::{GradientsParams, ModuleOptimizer};
 use crate::net_config::NetConfig;
 
