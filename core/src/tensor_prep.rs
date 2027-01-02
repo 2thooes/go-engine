@@ -1,5 +1,5 @@
 use crate::engine_structs::EngineStructs;
-
+use crate::CONFIG;
 
 pub fn is_legal_move(obj: &EngineStructs, x: u8, y: u8, colour: &str) -> bool {
     // Check if the board is empty
@@ -87,7 +87,7 @@ pub fn get_net_input(obj: &EngineStructs,sym: &u8) -> Vec<f32> {
     let is_black:bool = len % 2 == 1;
     let my_colour = if is_black { "b" } else { "w" };
     let enemy_colour = if is_black { "w" } else { "b" };
-    let channels: usize = 14;
+    let channels: usize = CONFIG.input_channels;
     let mut data: Vec<f32> = Vec::with_capacity(channels * plane_size);
     //first 8 planes are the last 4 moves
     for i in 0..4 as u16 {
@@ -202,7 +202,7 @@ pub fn get_net_input(obj: &EngineStructs,sym: &u8) -> Vec<f32> {
     data.append(&mut dangers_to_enemy);
     data.append(&mut dangers_to_me);
 
-    for i in 0..14{
+    for i in 0..channels{
         for y in 0..size{
             for x in 0..size{
                 print!(" {} ",data[i*size*size + y*size + x]);

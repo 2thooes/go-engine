@@ -1,5 +1,5 @@
 
-use go_core::{EngineStructs,weights,tensor_prep};
+use go_core::{EngineStructs,weights,tensor_prep,config::CONFIG};
 
 mod gtp;
 mod showboard;
@@ -15,12 +15,12 @@ pub fn data_to_coord(obj: &mut EngineStructs,data: &Vec<&str>) -> (String,u8,u8)
 
     let colour = data[1].to_lowercase();
     if !possible_colours.contains(&colour.as_str()) {
-        return (String::new(),228,228);
+        return (String::new(),CONFIG.error_magic_number,CONFIG.error_magic_number);
     }
 
     let coord_lower = data[2].to_lowercase();
     if coord_lower == "pass" || coord_lower == "resign" { //manual pass check
-        return (String::new(),69,69);
+        return (String::new(),CONFIG.success_magic_number,CONFIG.success_magic_number);
     }
 
     let first_coord_owned: String = coord_lower
@@ -31,7 +31,7 @@ pub fn data_to_coord(obj: &mut EngineStructs,data: &Vec<&str>) -> (String,u8,u8)
     let first_coordinate = first_coord_owned.as_str();
 
     if !possible_coordinates.contains(&first_coordinate) {
-        return (String::new(),228,228);
+        return (String::new(),CONFIG.error_magic_number,CONFIG.error_magic_number);
     }
     let mut x_coord = first_coordinate.chars().next().unwrap() as u8 - 'a' as u8;
     if first_coordinate >= "i" {
@@ -44,8 +44,8 @@ pub fn data_to_coord(obj: &mut EngineStructs,data: &Vec<&str>) -> (String,u8,u8)
 } 
 
 fn main() {
-
     let mut obj = EngineStructs::default();
+    println!("Loaded config: {}", CONFIG.debug);
     let _ = weights::load_weight(&mut obj);
     gtp::gtp_loop(&mut obj);
     

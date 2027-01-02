@@ -1,6 +1,7 @@
 use go_core::{
     EngineStructs,
-    tensor_prep::is_legal_move
+    tensor_prep::is_legal_move,
+    config::CONFIG,
 };
 
 use crate::data_to_coord;
@@ -19,7 +20,7 @@ pub fn play(obj: &mut EngineStructs, data:Vec<&str>){
     (colour,x_coord,y_coord) = data_to_coord(obj,&data);
     
 
-    if x_coord == 69 && y_coord == 69 { //manual pass check
+    if x_coord == CONFIG.success_magic_number && y_coord == CONFIG.success_magic_number { //manual pass check
         let last_board = obj.board_info.board.last().clone();
         obj.board_info.board.push(last_board.unwrap().clone());
         let colour = if data[1] == "b" || data[1] == "black" {"black"} else {"white"};
@@ -29,7 +30,7 @@ pub fn play(obj: &mut EngineStructs, data:Vec<&str>){
         return;
     }
 
-    if x_coord == 228 && y_coord == 228 { //error handling
+    if x_coord == CONFIG.error_magic_number && y_coord == CONFIG.error_magic_number { //error handling
         println!("? invalid colour or coordinate");
         return;
     }

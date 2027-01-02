@@ -8,7 +8,7 @@ use burn::{
     prelude::*,
     tensor::activation,
 };
-
+use crate::CONFIG;
 use burn::optim::{GradientsParams, ModuleOptimizer};
 use crate::net_config::NetConfig;
 
@@ -74,11 +74,7 @@ impl Net {
         (net, p, v)
     }
     pub fn new_board(size: usize, device: Device) -> Net{
-        let net = NetConfig::new()
-            .with_size(size)
-            .with_in_channels(14)
-            .with_channels(32)
-            .init(&device);
+        let net = NetConfig::new_with_size(size).init(&device);
         net
     }
 }

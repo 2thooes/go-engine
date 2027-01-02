@@ -1,10 +1,10 @@
-
+# variables for net
 input_channels = 14
-
 conv_channels = 32
 
+# magic numbers
 error_magic_number = 228
-
 success_magic_number = 69
 
+#debug variables
 debug = true

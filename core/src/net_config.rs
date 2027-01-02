@@ -10,20 +10,41 @@ use burn::{
     tensor::Device,
 };
 use crate::net::Net;
+use crate::CONFIG;
 
-#[derive(Config, Debug)]
+#[derive(Debug)]
 pub struct NetConfig {
-    #[config(default = 32)]
+    //#[config(default = 32)]
     pub channels: usize,
-    #[config(default = 19)]
+    //#[config(default = 19)]
     pub size: usize,
-    #[config(default = 14)]
+    //#[config(default = 14)]
     pub in_channels: usize,
-    #[config(default = 64)]
+    //#[config(default = 64)]
     pub value_hidden: usize,
 }
 
+impl Default for NetConfig {
+    fn default() -> Self {
+        Self {
+            channels: CONFIG.conv_channels,
+            size: 19,
+            in_channels: CONFIG.input_channels,
+            value_hidden: 64,
+        }
+    }
+}
+
 impl NetConfig {
+
+    pub fn new_with_size(new_size: usize) -> Self {
+        Self {
+            channels: CONFIG.conv_channels,
+            size: new_size,
+            in_channels: CONFIG.input_channels,
+            value_hidden: 64,
+        }
+    }
 
     //Initializing of Net
     pub fn init(&self, device: &Device) -> Net {

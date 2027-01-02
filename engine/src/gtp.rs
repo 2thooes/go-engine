@@ -3,6 +3,7 @@ use go_core::{
     EngineStructs,
     tensor_prep::is_legal_move,
     weights,
+    config::CONFIG,
 };
 
 
@@ -51,7 +52,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                 let x:u8;
                 let y:u8;
                 (x,y) = genmove(obj,&data);
-                if x != 228 && y != 228{
+                if x != CONFIG.error_magic_number && y != CONFIG.error_magic_number{
                     let colour_owned = data[1].to_lowercase();
                     obj.board_info.make_move(x,y,&colour_owned);
                     let letter = "ABCDEFGHJKLMNOPQRST".chars().nth(x.into()).unwrap();
@@ -69,10 +70,10 @@ pub fn gtp_loop(obj:&mut EngineStructs){
                 let colour: String;
                 (colour,x,y) = data_to_coord(obj,&data);
                 let is_legal = is_legal_move(obj,x,y,colour.as_str());
-                if x == 69 || is_legal{
+                if x == CONFIG.success_magic_number || is_legal{
                     println!("= 1");
                 }
-                if x == 228 || !is_legal{
+                if x == CONFIG.error_magic_number || !is_legal{
                     println!("= 0");
                 }
 

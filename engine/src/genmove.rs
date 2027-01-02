@@ -3,9 +3,9 @@ use go_core::{
     tensor_prep::{
         is_legal_move,
         get_net_input
-    }
+    },
+    config::CONFIG,
 };
-
 use burn::prelude::*;
 
 pub fn softmax(policy: Tensor<2>) -> Vec<f32> {
@@ -41,14 +41,14 @@ pub fn genmove(obj: &mut EngineStructs, data:&Vec<&str>) -> (u8,u8){
 
     if data.len() < 2 {// Arguments restriction
         println!("? invalid color or");
-        return (228,228);
+        return (CONFIG.error_magic_number,CONFIG.error_magic_number);
     }
 
     let colour_owned = data[1].to_lowercase();
     let colour = colour_owned.as_str();
     if !possible_colours.contains(&colour) {
         println!("? invalid color");
-        return (228,228);
+        return (CONFIG.error_magic_number,CONFIG.error_magic_number);
     }
 
     if (obj.board_info.board.len() % 2) as u8 == !(["b","black"].contains(&colour)) as u8{

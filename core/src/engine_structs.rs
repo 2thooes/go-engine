@@ -1,6 +1,7 @@
 
 use crate::net::Net;
 use crate::net_config::NetConfig;
+use crate::CONFIG;
 use burn::tensor::Device;
 
 #[derive(Debug, Clone, PartialEq,Eq)]
@@ -29,11 +30,7 @@ impl Default for EngineStructs{
     fn default() -> Self{
         let device = Device::default();
         Self{
-            net: NetConfig::new()
-                .with_size(19)
-                .with_in_channels(14)
-                .with_channels(32)
-                .init(&device),
+            net: NetConfig::default().init(&device),
             device,
             board_info: BoardInfo{
                 board:vec![Board{cells: vec![0; 19*19]}],
@@ -64,12 +61,7 @@ impl EngineStructs{
     
     //Changes the size of board
     pub fn change_size(&mut self, new_size: usize) {
-        self.net = NetConfig::new()
-            .with_size(new_size)
-            .with_channels(32)
-            .with_in_channels(14)
-            .with_value_hidden(64)
-            .init(&self.device);
+        self.net = NetConfig::new_with_size(new_size).init(&self.device);
 
         self.board_info.size = new_size;
         self.board_info.clear();
@@ -78,12 +70,7 @@ impl EngineStructs{
     }
     //Clears the board
     pub fn clear(&mut self) {
-        self.net = NetConfig::new()
-            .with_size(self.board_info.size)
-            .with_channels(32)
-            .with_in_channels(14)
-            .with_value_hidden(64)
-            .init(&self.device);
+        self.net = NetConfig::new_with_size(self.board_info.size).init(&self.device);
         self.board_info.clear();
     } 
 }
