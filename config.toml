@@ -12,6 +12,7 @@ debug = true
 
 #training variables
 top_k_value = 4
+learning_rate = 1e-4
 
 #boardsizes
 big_board_size = 19

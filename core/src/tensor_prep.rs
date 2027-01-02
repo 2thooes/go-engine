@@ -215,7 +215,7 @@ pub fn get_net_input(obj: &EngineStructs,sym: &u8) -> Vec<f32> {
 }
 
 pub fn get_policy_output(x:u8,y:u8,size:usize,sum:&u8) -> usize{
-    if x == 99 && y == 99 {
+    if x == CONFIG.pass_magic_number && y == CONFIG.pass_magic_number {
         return size * size;
     }
     let (newx, newy) = transform_coord(sum,x.into(),y.into(),size);

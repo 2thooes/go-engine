@@ -12,6 +12,7 @@ pub struct Config {
     pub success_magic_number: u8, // Magic number used for success detection
     pub pass_magic_number: u8, // Magic number used for pass move
     pub top_k_value: usize, // Number of top moves to consider in move generation
+    pub learning_rate: f64, // Learning rate for training the neural network
     pub debug: bool, // Just debug flag
     pub big_board_size: usize, // Size of the big board
     pub middle_board_size: usize, // Size of the middle board
@@ -30,7 +31,8 @@ impl Default for Config {
             pass_magic_number: 99,
             
             top_k_value: 4,
-            
+            learning_rate: 1e-4,
+
             debug: false,
 
             big_board_size: 19,

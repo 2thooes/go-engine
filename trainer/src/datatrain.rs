@@ -7,6 +7,7 @@ use rand::seq::SliceRandom;
 use crate::functions::{game_data_from_sgf, count_files_in_dir};
 use crate::weights::{save_weight};
 use crate::samples::{Sample,Samples};
+use crate::CONFIG;
 
 pub fn data_train(obj: &mut EngineStructs,epoch: u64) -> (f32,f32){
     let mut optim = AdamConfig::new().init();
@@ -68,7 +69,7 @@ pub fn data_train(obj: &mut EngineStructs,epoch: u64) -> (f32,f32){
                     let value_error: Tensor<1>;
 
                     (policy_error, value_error) = net.measure_error(&a,&b,&pt,&vt);
-                    let (n, p, v) = net.learn(&mut optim, 1e-4, 1.0,policy_error,value_error);
+                    let (n, p, v) = net.learn(&mut optim, CONFIG.learning_rate, 1.0,policy_error,value_error);
                     net = n;
                     //println!("step {}: policy {p:.3} value {v:.3}",epoch_idx+1);
                     policy_err.push(p);

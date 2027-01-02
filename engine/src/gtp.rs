@@ -145,7 +145,7 @@ pub fn gtp_loop(obj:&mut EngineStructs){
             }
             "version" => { //Shows current version of the engine
                 if data.len() == 1{
-                    println!("= 1.3.1");
+                    println!("= 1.3.2");
                 }
             }
             _ => {

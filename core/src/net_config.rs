@@ -23,7 +23,7 @@ impl Default for NetConfig {
     fn default() -> Self {
         Self {
             channels: CONFIG.conv_channels,
-            size: 19,
+            size: CONFIG.big_board_size,
             in_channels: CONFIG.input_channels,
             value_hidden: 64,
         }
